@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import '../styles/theme-devices.css';
 import { ENTRIES, TYPE_META } from '../data/entries.js';
+import { PROFILE } from '../data/profile.js';
 import { getCollection } from 'astro:content';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -30,14 +32,21 @@ const CATS = [
   ['column', '📰 专栏'],
 ];
 ---
-<Base title="Jian Yang · 作品集">
+<Base title={`${PROFILE.name} · 作品集`}>
   <div class="wrap">
+    <nav class="theme-options" aria-label="主题切换">
+      <span>主题</span>
+      <span class="theme-current" aria-current="page">简洁版</span>
+      <a class="classic-entry theme-mobile-only" href={`${base}/classic/`}>经典 iOS</a>
+      <a class="classic-entry theme-desktop-only" href={`${base}/xp/`}>Windows XP</a>
+    </nav>
     <!-- Hero -->
     <section class="hero">
-      <div class="avatar"><img src={`${base}/assets/avatar.jpg`} alt="Jian Yang" /></div>
+      <div class="avatar"><img src={`${base}/assets/avatar.jpg`} alt={PROFILE.name} /></div>
       <div>
-        <h1>Jian Yang<span class="cursor">_</span></h1>
-        <div class="tagline">「好奇心和直觉是我们的向导」</div>
+        <h1>{PROFILE.name}<span class="cursor">_</span></h1>
+        {PROFILE.slogan && <div class="tagline">{PROFILE.slogan}</div>}
+        {PROFILE.bio.length > 0 && <div class="profile-bio">{PROFILE.bio.map(paragraph => <p>{paragraph}</p>)}</div>}
       </div>
     </section>
 
@@ -294,3 +303,26 @@ const CATS = [
     })();
   </script>
 </Base>
+
+<style>
+  .profile-bio { max-width: 55ch; margin-top: 12px; color: var(--text-dim); line-height: 1.8; }
+  .profile-bio p + p { margin-top: 10px; }
+  .theme-options { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; font-size: 12px; color: var(--text-dim); }
+  .theme-options > span:first-child { margin-right: 4px; }
+  .theme-current { padding: 8px 10px; color: var(--accent); }
+  .classic-entry {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    padding: 8px 13px;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    color: var(--text-dim);
+    background: var(--bg-soft);
+    font-size: 12px;
+    transition: border-color .2s, color .2s;
+  }
+  .classic-entry:hover { color: var(--link); border-color: var(--link); }
+  .classic-entry:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+</style>

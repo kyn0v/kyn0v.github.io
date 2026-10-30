@@ -1,0 +1,7 @@
+/* One breakpoint for theme entry points, supported shells and fallback notices. */
+@media (width < 768px) {
+  .theme-desktop-only { display: none !important; }
+}
+@media (width >= 768px) {
+  .theme-mobile-only { display: none !important; }
+}

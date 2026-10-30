@@ -1,5 +1,6 @@
 ---
-const { title = 'Jian Yang', description = 'Kyno 的个人名片：记录业余时间的 coding、视频剪辑、博客与摄影作品。', noindex = false } = Astro.props;
+import { PROFILE } from '../data/profile.js';
+const { title = PROFILE.name, description = [PROFILE.name, PROFILE.slogan].filter(Boolean).join(' · '), noindex = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <!DOCTYPE html>
@@ -36,7 +37,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   </button>
 
   <footer>
-    © <span id="year"></span> Jian Yang · Inspired by <a href="https://github.com/probberechts/hexo-theme-cactus" target="_blank">cactus</a> and <a href="https://github.com/sjaakvandenberg/flexy" target="_blank">flexy</a>
+    © <span id="year"></span> {PROFILE.name} · Inspired by <a href="https://github.com/probberechts/hexo-theme-cactus" target="_blank">cactus</a> and <a href="https://github.com/sjaakvandenberg/flexy" target="_blank">flexy</a>
   </footer>
 
   <script>document.getElementById("year").textContent = String(new Date().getFullYear());</script>

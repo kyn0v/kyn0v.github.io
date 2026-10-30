@@ -1,0 +1,104 @@
+---
+import { getCollection } from 'astro:content';
+import { ENTRIES } from '../data/entries.js';
+import { PROFILE } from '../data/profile.js';
+import ClassicIcon from '../components/ClassicIcon.astro';
+import ThemeDeviceNotice from '../components/ThemeDeviceNotice.astro';
+import '../styles/classic.css';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const posts = await getCollection('posts');
+const entries = [...ENTRIES, ...posts.map(p => ({
+  date: p.data.date, type: 'blog', title: p.data.title, desc: p.data.desc,
+  link: `${base}/posts/${p.slug}/`,
+}))].sort((a, b) => b.date.localeCompare(a.date));
+const apps = [
+  { id: 'code', name: '代码' },
+  { id: 'blog', name: '备忘录' },
+  { id: 'video', name: '视频' },
+  { id: 'photo', name: '照片' },
+  { id: 'music', name: '音乐' },
+  { id: 'podcast', name: '播客' },
+  { id: 'column', name: '专栏' },
+];
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#252b30" />
+    <meta name="description" content={[PROFILE.name, PROFILE.slogan].filter(Boolean).join(' · ')} />
+    <title>{PROFILE.name} · 经典桌面</title>
+  </head>
+  <body>
+    <ThemeDeviceNotice required="mobile" />
+    <div class="theme-mobile-only">
+    <header class="classic-header">
+      <a class="wordmark" href={`${base}/`}>{PROFILE.name}</a>
+      <nav class="classic-theme-links" aria-label="主题切换"><a class="mode-link" href={`${base}/`}>简洁版 <span aria-hidden="true">↗</span></a></nav>
+    </header>
+    <main class="classic-stage">
+      <section class="device" aria-label="经典 iOS 风格作品集">
+        <div class="phone-screen">
+          <div class="status-bar">
+            <span class="carrier"><i class="signal" aria-hidden="true">▂▄▆█</i> JY <span aria-hidden="true">◔</span></span>
+            <time id="classic-clock">9:41</time>
+            <span class="battery-group">100% <i class="battery" aria-hidden="true"></i></span>
+          </div>
+          <div class="springboard" id="springboard">
+            <nav class="app-grid" aria-label="作品分类" aria-describedby="sort-help">
+              {apps.map(app => (
+                <button class="app-button" data-open-app={app.id} aria-controls={`app-${app.id}`}>
+                  <ClassicIcon name={app.id} />
+                  <span class="app-label">{app.name}</span>
+                </button>
+              ))}
+            </nav>
+            <p class="edit-hint" hidden>拖动图标调整顺序</p>
+            <p id="sort-help" class="sr-only">长按图标或点击排序进入编辑。键盘可按 F2 进入编辑，再用方向键移动图标，按 Escape 完成。桌面与底部栏分别排序。</p>
+            <p id="sort-status" class="sr-only" role="status" aria-live="polite"></p>
+            <div class="page-indicator"><span aria-hidden="true">⌕</span><i aria-hidden="true"></i><button class="arrange-button" id="arrange-apps" aria-pressed="false">排序</button></div>
+            <nav class="classic-dock" aria-label="个人链接" aria-describedby="sort-help">
+              <button class="app-button" data-open-app="about" aria-controls="app-about"><ClassicIcon name="about" /><span class="app-label">关于我</span></button>
+              <a class="app-button" data-sort-id="github" href="https://github.com/kyn0v" target="_blank" rel="noopener noreferrer" draggable="false"><ClassicIcon name="github" /><span class="app-label">GitHub ↗</span></a>
+              <a class="app-button" data-sort-id="mail" href="mailto:kynov@outlook.com" draggable="false"><ClassicIcon name="mail" /><span class="app-label">邮件</span></a>
+            </nav>
+          </div>
+          {apps.map(app => (
+            <section class:list={['classic-app', `app-${app.id}`]} id={`app-${app.id}`} aria-label={app.name} hidden>
+              <header class="app-toolbar"><button class="back-button" data-home>‹ 桌面</button><h2 tabindex="-1">{app.name}</h2><span class="toolbar-detail">JY</span></header>
+              <div class="app-content">
+                <div class="app-intro"><ClassicIcon name={app.id} /><h3>{app.name}</h3></div>
+                <div class="classic-list">
+                  {entries.filter(e => e.type === app.id).map(e => (
+                    <a class="classic-row" href={e.link} target={e.link.startsWith('http') ? '_blank' : undefined} rel={e.link.startsWith('http') ? 'noopener noreferrer' : undefined}>
+                      <div><time>{e.date}</time><h3>{e.title}</h3>{e.desc && <p>{e.desc}</p>}</div><span class="row-arrow" aria-hidden="true">{e.link.startsWith('http') ? '↗' : '›'}</span>
+                    </a>
+                  ))}
+                  {!entries.some(e => e.type === app.id) && <div class="classic-empty"><ClassicIcon name="photo" /><h3>暂无照片</h3><p>可以查看视频分类。</p><button class="classic-primary" data-open-app="video">打开视频</button></div>}
+                </div>
+              </div>
+            </section>
+          ))}
+          <section class="classic-app app-about" id="app-about" aria-label="关于我" hidden>
+            <header class="app-toolbar"><button class="back-button" data-home>‹ 桌面</button><h2 tabindex="-1">关于我</h2><span class="toolbar-detail">JY</span></header>
+            <div class="app-content about-content">
+              <img src={`${base}/assets/avatar.jpg`} alt={`${PROFILE.name} 的头像`} class="about-avatar" />
+              <h3>{PROFILE.name}</h3>
+              {PROFILE.slogan && <p class="about-motto">{PROFILE.slogan}</p>}
+              {PROFILE.bio.length > 0 && <div class="about-paper">{PROFILE.bio.map(paragraph => <p>{paragraph}</p>)}</div>}
+              <a class="classic-primary" href={`${base}/resume`}>查看我的简历 →</a>
+              <a class="store-link" href={`${base}/`}>回到简洁版主页 →</a>
+              <a class="artwork-credit" href={`${base}/assets/classic/SOURCES.md`}>iOS 6 artwork © Apple · 素材来源</a>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <noscript><p class="noscript-note">打开分类需要 JavaScript。你也可以访问 <a href={`${base}/`}>简洁版主页</a> 浏览所有作品。</p></noscript>
+    </div>
+    <script>
+      import '../scripts/classic';
+    </script>
+  </body>
+</html>

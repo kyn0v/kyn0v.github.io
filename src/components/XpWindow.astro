@@ -1,0 +1,19 @@
+---
+import XpIcon from './XpIcon.astro';
+import { PROFILE } from '../data/profile.js';
+const { id, title, icon, open = false } = Astro.props;
+---
+<section class:list={['xp-window', `window-${id}`, { 'is-active': open }]} id={`xp-${id}`} data-window={id} role="dialog" aria-labelledby={`xp-title-${id}`} tabindex="-1" hidden={!open}>
+  <header class="xp-titlebar" data-drag-window>
+    <XpIcon name={icon} size={16} />
+    <h2 id={`xp-title-${id}`}>{title}</h2>
+    <div class="xp-window-controls">
+      <button data-window-action="minimize" aria-label={`最小化${title}`} title="最小化"><span class="control-min" aria-hidden="true"></span></button>
+      <button data-window-action="maximize" aria-label={`最大化${title}`} title="最大化"><span class="control-max" aria-hidden="true"></span></button>
+      <button class="control-close" data-window-action="close" aria-label={`关闭${title}`} title="关闭"><span aria-hidden="true">×</span></button>
+    </div>
+  </header>
+  <slot />
+  <footer class="xp-statusbar"><slot name="status" /><span class="status-tail">{PROFILE.name}</span></footer>
+  <button class="xp-resize" data-resize-window aria-label={`调整${title}窗口大小，方向键可调整`} title="拖动调整大小"></button>
+</section>
