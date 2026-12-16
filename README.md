@@ -14,21 +14,24 @@ npm run build    # 构建到 dist/
 
 推送到 `main` 即自动部署（GitHub Actions）。
 
-## 主题预览
+## 页面预览 / Page previews
 
-三个入口共用现有作品与博客数据，主题入口按屏幕宽度显示：
+- `/`：唱片箱首页，展示置顶作品和文章。Record crate with pinned works and articles.
+- `/works/`：全部作品、时间线和精选。All works, timeline, and highlights.
 
-- `/`：简洁版，所有设备可用。
-- `/classic/`：经典 iOS，仅用于手机（宽度小于 768px），不显示电脑手机外壳。支持打开 / 返回动画、长按排序；桌面和 Dock 分别排序，顺序保存在当前浏览器。
-- `/xp/`：Windows XP，仅用于电脑（宽度至少 768px）。支持开始菜单、窗口拖动 / 调整大小 / 最小化 / 最大化、任务栏恢复、分类搜索与前进 / 后退，不做手机窗口布局。
+## 纸面与声音 / Paper and sound
 
-直接访问不适用的主题会显示切换提示，不自动跳转。电脑调试 iOS 主题时，请开启浏览器手机模拟模式。设备边界统一在 `src/styles/theme-devices.css` 定义，XP 的窗口脚本使用相同断点。
+运行 `npm run dev` 后访问 <http://localhost:4321/>。悬停在后排封套边缘预览，点击切换。用封面上的滚轮、左右滑动、方向键或下方箭头翻看，点击封面打开作品。右上角可切换纸面和星空。点击回转箭头或按 Home 回到第一张。鼠标移入右侧 ♫ 展开随身听，移出即滑回。宽屏可用图钉固定，Esc 收起并取消固定。触屏点 ♫ 展开，点外部收起。
 
-本地运行 `npm run dev` 后访问相应路径即可预览。复古主题的原版图标与壁纸目前用于本地视觉原型；公开发布前需确认素材授权或替换。来源说明见 `public/assets/classic/SOURCES.md` 和 `public/assets/xp/SOURCES.md`。
+转盘菜单列出 `src/data/entries.js` 中的 `music` 歌单，「我喜欢的音乐」排在首位。转动圆环或按左右键选择，点击歌单浏览曲目，按中心键请求从头播放。暂停和继续使用网易云播放器内的按钮。按 MENU 返回列表，点击 ↗ 在网易云打开选中歌单。`Real.Guitar` 另有《The Rain Song》单曲入口。
+
+Run `npm run dev`, then open <http://localhost:4321/>. Hover over a rear sleeve to preview it and click to select it. Scroll over the cover, swipe sideways, or use the arrow keys or buttons to browse. Select a cover to open the work. Switch between paper and stars at the top right. Select the reset icon or press Home for the first record. Hover over ♫ to open the player and move away to retract it. Use the pin on wide screens or press Esc to close and unpin. On touchscreens, tap ♫ to open and tap outside to close.
+
+The wheel menu lists `music` playlists from `src/data/entries.js`, with liked music first. Rotate the wheel or use the arrow keys to browse. Select a playlist to browse tracks. Press the center button to request playback from the start. Use the NetEase controls to pause and resume. Press MENU to return or ↗ to open the selected playlist on NetEase. `Real.Guitar` also offers a shortcut to `The Rain Song`.
 
 ## 加内容
 
-**个人文案** — 在 `src/data/profile.js` 修改 `name`、`slogan` 和 `bio`。`bio` 的每个数组元素是一段个人介绍；留空时不显示介绍区，不会自动生成文字或显示「待填写」。三个主题共用这份内容。
+**个人文案** — 在 `src/data/profile.js` 修改 `name`、`slogan` 和 `bio`。`bio` 的每个数组元素是一段个人介绍；留空时不显示介绍区，不会自动生成文字或显示「待填写」。全部作品页从这里读取个人介绍。
 
 **写博客** — 在 `src/content/posts/` 新建 `.md`：
 
@@ -44,7 +47,7 @@ pinned: false
 
 **加作品**（代码 / 视频 / 音乐 / 播客）— 在 `src/data/entries.js` 的 `ENTRIES` 加一项，`type` 可选 `code | video | music | podcast | photo`。
 
-两者都会自动出现在首页时间线，无需改动别处。
+两者都会自动出现在 `/works/` 时间线。首页展示全部文章和设置了 `pinned: true` 的作品。
 
 ## 评论
 
