@@ -1,3 +1,5 @@
+import { localize } from './home-language.js';
+
 const crate = document.querySelector('.crate');
 const sleeves = [...crate.querySelectorAll('.sleeve')];
 const [previous, next, first] = document.querySelectorAll('.flip button');
@@ -16,6 +18,16 @@ for (const edge of edges) {
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let current = 0;
 
+function updateLabels() {
+  edges.forEach(edge => {
+    const target = sleeves[(current + Number(edge.dataset.peek)) % sleeves.length];
+    edge.setAttribute('aria-label', localize('切换到', 'Show ') + target.querySelector('h2').textContent);
+  });
+  counter.setAttribute('aria-label', sleeves[current].getAttribute('aria-label'));
+}
+updateLabels();
+document.addEventListener('home-language', updateLabels);
+
 function flip(step) {
   if (!step) return;
   const outgoing = sleeves[current];
@@ -25,14 +37,10 @@ function flip(step) {
     sleeve.dataset.depth = (i - current + sleeves.length) % sleeves.length;
     sleeve.inert = i !== current;
   });
-  edges.forEach(edge => {
-    const target = sleeves[(current + Number(edge.dataset.peek)) % sleeves.length];
-    edge.setAttribute('aria-label', `切换到${target.querySelector('h2').textContent}`);
-  });
+  updateLabels();
   first.disabled = current === 0;
   const front = sleeves[current];
   counter.querySelector('span').textContent = String(current + 1).padStart(2, '0');
-  counter.setAttribute('aria-label', front.getAttribute('aria-label'));
   if (moveFocus) front.focus({ preventScroll: true });
   if (!reduced.matches) {
     const lifted = step > 0 ? outgoing : front;

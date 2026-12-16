@@ -16,18 +16,18 @@ npm run build    # 构建到 dist/
 
 ## 页面预览 / Page previews
 
-- `/`：唱片箱首页，展示置顶作品和文章。Record crate with pinned works and articles.
+- `/`：作品集首页，展示置顶作品和文章。Record crate with pinned works and articles.
 - `/works/`：全部作品、时间线和精选。All works, timeline, and highlights.
 
 ## 纸面与声音 / Paper and sound
 
 运行 `npm run dev` 后访问 <http://localhost:4321/>。悬停在后排封套边缘预览，点击切换。用封面上的滚轮、左右滑动、方向键或下方箭头翻看，点击封面打开作品。右上角可切换纸面和星空。点击回转箭头或按 Home 回到第一张。鼠标移入右侧 ♫ 展开随身听，移出即滑回。宽屏可用图钉固定，Esc 收起并取消固定。触屏点 ♫ 展开，点外部收起。
 
-转盘菜单列出 `src/data/entries.js` 中的 `music` 歌单，「我喜欢的音乐」排在首位。转动圆环或按左右键选择，点击歌单浏览曲目，按中心键请求从头播放。暂停和继续使用网易云播放器内的按钮。按 MENU 返回列表，点击 ↗ 在网易云打开选中歌单。`Real.Guitar` 另有《The Rain Song》单曲入口。
+转盘菜单列出 `src/data/entries.js` 中的 `music` 歌单，「我喜欢的音乐」排在首位。转动圆环或按左右键选择，点击歌单打开播放界面，按中心键请求从头播放。点击「播放列表」查看歌曲，点击「返回播放」回到控制区。切换首页语言不会翻译歌单名称。播放界面会锁定转盘选曲和中心键，暂停和继续使用网易云播放器内的按钮。按 MENU 返回列表并解锁，点击 ↗ 在网易云打开选中歌单。歌曲和播放权限由网易云提供，插件可能只显示部分歌曲。
 
 Run `npm run dev`, then open <http://localhost:4321/>. Hover over a rear sleeve to preview it and click to select it. Scroll over the cover, swipe sideways, or use the arrow keys or buttons to browse. Select a cover to open the work. Switch between paper and stars at the top right. Select the reset icon or press Home for the first record. Hover over ♫ to open the player and move away to retract it. Use the pin on wide screens or press Esc to close and unpin. On touchscreens, tap ♫ to open and tap outside to close.
 
-The wheel menu lists `music` playlists from `src/data/entries.js`, with liked music first. Rotate the wheel or use the arrow keys to browse. Select a playlist to browse tracks. Press the center button to request playback from the start. Use the NetEase controls to pause and resume. Press MENU to return or ↗ to open the selected playlist on NetEase. `Real.Guitar` also offers a shortcut to `The Rain Song`.
+The wheel menu lists `music` playlists from `src/data/entries.js`, with liked music first. Rotate the wheel or use the arrow keys to browse. Select a playlist to open the controls. Press the center button to request playback from the start. Select Playlist to browse songs and Now Playing to return to the controls. Switching the homepage language keeps playlist names unchanged. The player view disables wheel selection and the center button. Use the NetEase controls to pause and resume. Press MENU to return and unlock the wheel or ↗ to open the selected playlist on NetEase. NetEase supplies the tracks and controls playback availability. The embedded player may show only part of a playlist.
 
 ## 加内容
 

@@ -1,3 +1,5 @@
+import { localize } from './home-language.js';
+
 const dock = document.querySelector('#listening');
 const toggle = document.querySelector('.pod-toggle');
 const pin = dock.querySelector('.pin');
@@ -13,7 +15,7 @@ function showDock(open) {
 }
 function updatePin(value) {
   pin.setAttribute('aria-pressed', String(value));
-  pin.title = value ? '取消固定' : '固定随身听';
+  pin.title = value ? localize('取消固定', 'Unpin player') : localize('固定随身听', 'Pin player');
 }
 function setPinned(value) {
   updatePin(value);
@@ -43,7 +45,7 @@ dock.addEventListener('pointerleave', event => {
   if (event.pointerType === 'mouse' && !isPinned()) showDock(false);
 });
 document.addEventListener('click', event => {
-  if (dock.inert || dock.contains(event.target) || toggle.contains(event.target)) return;
+  if (dock.inert || dock.contains(event.target) || toggle.contains(event.target) || event.target.closest('#languageToggle')) return;
   if (!isPinned()) showDock(false);
 });
 document.addEventListener('keydown', event => {
@@ -55,12 +57,49 @@ const list = pod.querySelector('.pod-list');
 const items = [...list.querySelectorAll('button')];
 const title = pod.querySelector('.pod-bar span');
 const panel = pod.querySelector('.pod-player');
-const player = panel.querySelector('iframe');
-const rain = panel.querySelector('.rain');
+let player = panel.querySelector('iframe');
+const loading = panel.querySelector('.pod-loading');
+const retry = loading.querySelector('.retry');
+let loadTimeout;
+function loadFrame(id, play) {
+  clearTimeout(loadTimeout);
+  loading.hidden = false;
+  loading.querySelector('span').hidden = false;
+  retry.hidden = true;
+  const frame = player.cloneNode(false);
+  frame.dataset.playlist = id;
+  // 90px controls, five 30px rows, 40px footer and 20px outer margin.
+  const height = 280;
+  frame.height = String(height + 20);
+  frame.onload = () => {
+    if (frame !== player) return;
+    clearTimeout(loadTimeout);
+    loading.hidden = true;
+  };
+  loadTimeout = setTimeout(() => {
+    loading.querySelector('span').hidden = true;
+    retry.hidden = false;
+  }, 10000);
+  frame.src = `https://music.163.com/outchain/player?type=0&id=${id}&auto=${play ? 1 : 0}&height=${height}`;
+  player.replaceWith(frame);
+  player = frame;
+}
+const viewport = panel.querySelector('.pod-viewport');
+const trackToggle = panel.querySelector('.show-tracks');
+function showTracks(visible) {
+  viewport.classList.toggle('tracks-visible', visible);
+  trackToggle.textContent = visible ? localize('返回播放', 'Now Playing') : localize('播放列表', 'Playlist');
+}
+trackToggle.onclick = () => showTracks(!viewport.classList.contains('tracks-visible'));
 const wheel = pod.querySelector('.wheel');
 const external = wheel.querySelector('a');
 let selected = 0;
-let single = false;
+const playlistButtons = wheel.querySelectorAll('.back, .forward, .confirm');
+function showPlayer(open) {
+  list.hidden = open;
+  panel.hidden = !open;
+  for (const button of playlistButtons) button.disabled = open;
+}
 
 function browse(index) {
   items[selected].tabIndex = -1;
@@ -70,31 +109,27 @@ function browse(index) {
   item.tabIndex = 0;
   item.setAttribute('aria-current', 'true');
   external.href = item.dataset.link;
-  title.textContent = '歌单';
-  panel.hidden = true;
-  list.hidden = false;
+  title.textContent = localize('歌单', 'Playlists');
+  showPlayer(false);
   item.scrollIntoView({ block: 'nearest' });
 }
 
-function openPlayer(useSingle = false, play = false) {
-  const item = items[selected];
-  const id = item.dataset.id;
-  single = useSingle;
-  const source = single ? 'type=2&id=1646258' : `type=0&id=${id}`;
-  // 歌单：顶部控件 90px、5 行歌曲各 30px、底栏 40px。外层另留 20px 边距。
-  const height = single ? 66 : 280;
-  player.height = String(height + 20);
-  const url = `https://music.163.com/outchain/player?${source}&auto=${play ? 1 : 0}&height=${height}`;
-  if (play || player.dataset.source !== source) {
-    player.src = url;
-    player.dataset.source = source;
-  }
-  title.textContent = single ? 'The Rain Song' : item.textContent;
-  player.title = `网易云音乐：${title.textContent}`;
-  rain.hidden = id !== '7221856852';
-  rain.textContent = single ? '返回 Real.Guitar 歌单' : '试试《The Rain Song》';
-  list.hidden = true;
-  panel.hidden = false;
+function updateLabels() {
+  updatePin(pin.getAttribute('aria-pressed') === 'true');
+  title.textContent = panel.hidden ? localize('歌单', 'Playlists') : items[selected].textContent;
+  player.title = localize('网易云音乐：', 'NetEase Music: ') + title.textContent;
+  showTracks(viewport.classList.contains('tracks-visible'));
+}
+updateLabels();
+document.addEventListener('home-language', updateLabels);
+retry.onclick = () => loadFrame(player.dataset.playlist, false);
+
+function openPlayer(play = false) {
+  const id = items[selected].dataset.id;
+  showTracks(false);
+  if (play || player.dataset.playlist !== id) loadFrame(id, play);
+  showPlayer(true);
+  updateLabels();
 }
 
 items.forEach((item, i) => item.addEventListener('click', () => {
@@ -102,13 +137,12 @@ items.forEach((item, i) => item.addEventListener('click', () => {
   openPlayer();
   player.focus({ preventScroll: true });
 }));
-rain.onclick = () => openPlayer(!single);
 wheel.querySelector('.menu').onclick = () => browse(selected);
 wheel.querySelector('.back').onclick = () => browse(selected - 1);
 wheel.querySelector('.forward').onclick = () => browse(selected + 1);
-wheel.querySelector('.confirm').onclick = () => openPlayer(single && !panel.hidden, true);
+wheel.querySelector('.confirm').onclick = () => openPlayer(true);
 pod.addEventListener('keydown', event => {
-  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (list.hidden || event.altKey || event.ctrlKey || event.metaKey) return;
   const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
   if (step === undefined) return;
   event.preventDefault();
@@ -118,7 +152,7 @@ pod.addEventListener('keydown', event => {
 
 let distance = 0;
 wheel.addEventListener('wheel', event => {
-  if (event.ctrlKey) return;
+  if (list.hidden || event.ctrlKey) return;
   event.preventDefault();
   distance += event.deltaY * (event.deltaMode ? 40 : 1);
   if (Math.abs(distance) >= 40) {
@@ -135,12 +169,12 @@ let lastAngle;
 let rotated = false;
 wheel.addEventListener('pointerdown', event => {
   rotated = false;
-  if (!event.isPrimary || event.target.closest('.confirm')) return;
+  if (list.hidden || !event.isPrimary || event.target.closest('.confirm')) return;
   event.target.setPointerCapture(event.pointerId);
   lastAngle = angle(event);
 });
 wheel.addEventListener('pointermove', event => {
-  if (lastAngle === undefined || !event.isPrimary) return;
+  if (list.hidden || lastAngle === undefined || !event.isPrimary) return;
   const current = angle(event);
   const delta = current - lastAngle;
   const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
