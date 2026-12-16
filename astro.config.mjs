@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://kyn0v.github.io',
+  site: 'https://kynov.cn',
   base: '/',
   trailingSlash: 'ignore',
   markdown: {

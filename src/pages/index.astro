@@ -30,7 +30,7 @@ const number = n => String(n).padStart(2, '0');
     <div class="sky" id="sky" aria-hidden="true"><div class="stars"></div></div>
     <div class="paper-wrap">
       <header class="masthead">
-        <h1>{PROFILE.name}</h1>
+        <h1><img src={`${base}/assets/avatar.jpg`} alt="" width="40" height="40" />{PROFILE.name}</h1>
         <button id="languageToggle" type="button" lang="en" aria-label="Switch to English" title="Switch to English">EN</button>
         <button class="theme-toggle" id="themeToggle" data-label-en="Toggle day and night" aria-label="切换日夜模式" title="切换日夜模式">
           <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.1 22c-5.5 0-10-4.5-10-10S6.6 2 12.1 2c.3 0 .6 0 .9.05a.75.75 0 0 1 .36 1.32 7 7 0 0 0 7.31 11.66.75.75 0 0 1 .98.98A10 10 0 0 1 12.1 22z"/></svg>

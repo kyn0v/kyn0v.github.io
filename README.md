@@ -1,6 +1,6 @@
 # kyn0v.github.io
 
-[Astro](https://astro.build/) 搭建的博客 · [kyn0v.github.io](https://kyn0v.github.io)
+[Astro](https://astro.build/) 搭建的博客 · [kynov.cn](https://kynov.cn)
 
 Inspired by [cactus](https://github.com/probberechts/hexo-theme-cactus) and [flexy](https://github.com/sjaakvandenberg/flexy).
 
