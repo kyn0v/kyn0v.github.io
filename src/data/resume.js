@@ -1,3 +1,11 @@
+import { bandMetronome, tibNet } from './entries.js';
+
+const tibPaper = {
+  title: 'TIB-Net: Drone Detection Network With Tiny Iterative Backbone',
+  url: 'https://ieeexplore.ieee.org/document/9141228',
+  asOf: '2026-12', scholarCitations: 127, ieeeFullTextViews: 6280,
+};
+
 // 简历数据（单一数据源，中英双语）。
 // 隐私原则：公网只放精简安全版；署名用英文名，不放中文全名 / 电话 / 住址 / 生日 / 内部指标。
 // 量化数据只引用官方已公开口径（财报 / 公告），不写自己功能的内部指标（NDA / compliance）。
@@ -20,8 +28,8 @@ export const RESUME = {
 
   // —— 一句话概述 ——
   summary: {
-    zh: '后端软件开发工程师，{{years}} 年工作经验，作为核心成员参与企业级搜索等平台级功能的研发，服务于 Outlook、Teams、Copilot 等覆盖数亿量级用户的 Microsoft 365 产品生态。能独立解决全栈问题（含 iOS / 前端探索），当前从事 Voice & Vision 服务研发。对 Agent Harness / AI 基础设施方向抱有浓厚兴趣并持续实践。',
-    en: 'Backend software development engineer with {{years}} years of professional experience, a core contributor to platform-level capabilities such as enterprise search that power the Microsoft 365 ecosystem (Outlook, Teams, Copilot) reaching hundreds of millions of users. Comfortable solving full-stack problems (including iOS / front-end exploration); currently working on Voice & Vision services. Deeply interested in — and actively exploring — Agent Harness / AI infrastructure.',
+    zh: '后端软件开发工程师，{{years}} 年工作经验。现于 Microsoft 365 Substrate Search 团队负责多场景搜索相关性优化，曾参与 Voice & Vision 和 iOS 客户端研发。关注 Agent Harness 与 AI 基础设施，持续实践 Agentic Engineering。',
+    en: 'Backend software engineer with {{years}} years of experience. I work on search relevance across multiple scenarios on the Microsoft 365 Substrate Search team. I previously worked on Voice & Vision and iOS development. I practice agentic engineering and explore agent harnesses and AI infrastructure.',
   },
 
   // —— 技能 ——
@@ -37,12 +45,23 @@ export const RESUME = {
   experience: [
     {
       org: 'Microsoft',
+      role: 'Microsoft 365 Substrate Search',
+      period: { zh: '2026.09 – 至今', en: '2026.09 – Present' },
+      bullets: [
+        {
+          zh: '组织调整后回到搜索团队，负责多个搜索场景的相关性（Relevance）优化，在日常研发中持续实践 Agentic Engineering。',
+          en: 'Returned to the search team after a reorganization. I optimize search relevance across multiple scenarios and apply agentic engineering in day-to-day development.',
+        },
+      ],
+    },
+    {
+      org: 'Microsoft',
       role: { zh: 'Voice & Vision · 平台功能研发', en: 'Voice & Vision · Platform Engineering' },
-      period: { zh: '2026.07 – 至今', en: '2026.07 – Present' },
+      period: '2026.07 – 2026.09',
       bullets: [
         {
           zh: '参与 Voice & Vision 平台级功能研发，为多个 Microsoft 365 产品提供语音与视觉能力。',
-          en: 'Building Voice & Vision platform capabilities that serve multiple Microsoft 365 products.',
+          en: 'Helped build voice and vision capabilities for multiple Microsoft 365 products.',
         },
       ],
     },
@@ -59,12 +78,12 @@ export const RESUME = {
     },
     {
       org: 'Microsoft',
-      role: { zh: 'Search · 企业级搜索平台功能', en: 'Search · Enterprise Search Platform' },
+      role: 'Microsoft 365 Substrate Search',
       period: '2021 – 2026.04',
       bullets: [
         {
-          zh: '负责邮件 / 文件等多种内容类型的用户搜索服务，作为平台级横向能力，服务于 Outlook、Teams、Copilot 等覆盖数亿量级用户的 Microsoft 365 产品生态。',
-          en: 'Owned the user search service across content types such as email and files — a horizontal platform capability serving the Microsoft 365 ecosystem (Outlook, Teams, Copilot) reaching hundreds of millions of users.',
+          zh: '负责 Microsoft 365 的跨产品搜索服务，支持用户在 SharePoint、Outlook、Teams 和 Copilot 中搜索邮件、文件等多种内容。',
+          en: 'Owned a shared Microsoft 365 search service that enabled users to find email, files and other content across SharePoint, Outlook, Teams and Copilot.',
         },
         // TODO: 待补充经官方公开的量化成果（规模 / 性能 / 影响面）。
       ],
@@ -93,7 +112,9 @@ export const RESUME = {
         en: 'Focus: computer vision - small-object detection; published paper with companion project TIB-Net.\nFirst Prize, Fixed-Wing Contest, 6th International UAV Innovation Grand Prix (“AVIC Cup”).',
       },
       links: [
-        { term: 'TIB-Net', url: 'https://github.com/kyn0v/TIB-Net' },
+        { term: '论文', url: tibPaper.url },
+        { term: 'paper', url: tibPaper.url },
+        { term: 'TIB-Net', url: tibNet.link },
         { term: '航空工业杯', url: 'https://nuaa.edu.cn/2018/1105/c852a139821/page.htm' },
         { term: 'AVIC Cup', url: 'https://nuaa.edu.cn/2018/1105/c852a139821/page.htm' },
       ],
@@ -115,34 +136,29 @@ export const RESUME = {
   // —— 个人项目 ——
   projects: [
     {
+      name: bandMetronome.title,
+      tag: { zh: '小米手环应用', en: 'Xiaomi Smart Band app' },
+      desc: {
+        zh: '使用 Vela JS 为小米手环 9 Pro 开发离线节拍器，支持击拍测速、振动和闪烁提示。累计下载超过 2,000 次，浏览超过 16,000 次。',
+        en: 'Built an offline metronome for the Xiaomi Smart Band 9 Pro with Vela JS, featuring tap tempo, vibration and visual cues. Reached 2,000+ downloads and 16,000+ views.',
+      },
+      link: bandMetronome.link,
+    },
+    {
       name: 'TIB-Net',
+      paper: tibPaper,
       tag: { zh: '微型无人机检测网络', en: 'Tiny-drone detection network' },
       desc: {
         zh: '硕士期间论文配套代码，迭代式骨干网络用于微型无人机检测。',
         en: 'Companion code for an M.Sc. paper — an iterative backbone for tiny-drone detection.',
       },
-      link: 'https://github.com/kyn0v/TIB-Net',
-    },
-    {
-      name: 'Binwak',
-      tag: { zh: '城市漫步 Bingo 小程序', en: 'CityWalk Bingo mini-program' },
-      desc: {
-        zh: 'vibecoding 实践的 CityWalk Bingo 小程序',
-        en: 'A vibecoding CityWalk Bingo mini-program',
-      },
-      link: 'https://github.com/kyn0v/Binwak',
+      link: tibNet.link,
     },
     {
       name: { zh: '知乎专栏《CV学习之目标检测》', en: 'Zhihu column: Learning Object Detection' },
       tag: { zh: '知乎专栏', en: 'Zhihu column' },
       desc: { zh: '目标检测方向的论文阅读笔记。', en: 'Paper-reading notes on object detection.' },
       link: 'https://www.zhihu.com/column/c_1022508397446475776',
-    },
-    {
-      name: { zh: '知乎专栏《Harness Exploration》', en: 'Zhihu column: Harness Exploration' },
-      tag: { zh: '知乎专栏', en: 'Zhihu column' },
-      desc: { zh: '记录 Agent Harness 的学习与思考。', en: 'Notes on learning and exploring Agent Harness.' },
-      link: 'https://www.zhihu.com/column/c_2054657432937402668',
     },
   ],
 };

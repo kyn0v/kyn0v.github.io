@@ -114,10 +114,17 @@ const summary = {
               {p.link
                 ? <a href={p.link} target="_blank" rel="noopener" set:html={bi(p.name)} />
                 : <span set:html={bi(p.name)} />}
+              {p.link?.startsWith('https://github.com/') && <span class="repo-stars" hidden></span>}
               <span class="ri-tag" set:html={bi(p.tag)} />
             </span>
           </div>
           <p class="ri-desc" set:html={biLinked(p.desc, p.links)} />
+          {p.paper && <p class="ri-paper">
+            <a href={p.paper.url} target="_blank" rel="noopener">{p.paper.title} ↗</a>
+            <br />
+            <span class="l l-zh">Google Scholar 被引 {p.paper.scholarCitations} 次 · IEEE Xplore 全文浏览 {p.paper.ieeeFullTextViews.toLocaleString('en-US')} 次（截至 {p.paper.asOf}）</span>
+            <span class="l l-en">{p.paper.scholarCitations} citations on Google Scholar · {p.paper.ieeeFullTextViews.toLocaleString('en-US')} full-text views on IEEE Xplore (as of {p.paper.asOf})</span>
+          </p>}
         </div>
       ))}
     </section>
