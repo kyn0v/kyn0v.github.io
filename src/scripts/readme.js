@@ -2,10 +2,45 @@ const printer = document.querySelector('.printer');
 const paper = printer.querySelector('.printout');
 const article = paper.querySelector('article');
 const toTop = printer.querySelector('.paper-top');
-paper.addEventListener('scroll', () => { toTop.hidden = paper.scrollTop < 100; }, { passive: true });
+function updateBookmark() {
+  const range = paper.scrollHeight - paper.clientHeight;
+  const progress = range > 0 ? Math.min(1, Math.max(0, paper.scrollTop / range)) : 0;
+  toTop.inert = progress === 0;
+  toTop.style.setProperty('--progress', progress);
+}
+paper.addEventListener('scroll', updateBookmark, { passive: true });
+new ResizeObserver(updateBookmark).observe(article);
+let scrollFrame;
+let finishTimer;
+function cancelReturn() {
+  cancelAnimationFrame(scrollFrame);
+  clearTimeout(finishTimer);
+}
+for (const type of ['wheel', 'pointerdown', 'keydown']) {
+  paper.addEventListener(type, cancelReturn, { passive: true });
+}
 toTop.onclick = () => {
+  cancelReturn();
   paper.focus({ preventScroll: true });
-  paper.scrollTop = 0;
+  const from = paper.scrollTop;
+  const duration = Math.min(440, 180 + Math.sqrt(from) * 5);
+  const start = performance.now();
+  function step() {
+    const remaining = Math.max(0, 1 - (performance.now() - start) / duration);
+    paper.scrollTop = from * remaining ** 3;
+    if (remaining > 0) scrollFrame = requestAnimationFrame(step);
+    else clearTimeout(finishTimer);
+  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    paper.scrollTop = 0;
+    return;
+  }
+  scrollFrame = requestAnimationFrame(step);
+  finishTimer = setTimeout(() => {
+    cancelAnimationFrame(scrollFrame);
+    paper.scrollTop = 0;
+    updateBookmark();
+  }, duration + 60);
 };
 const status = document.querySelector('.printing');
 const error = document.querySelector('.print-error');
@@ -50,9 +85,10 @@ function copyContent(source, target, repo) {
 }
 
 export function clearReadme() {
+  cancelReturn();
   request?.abort();
   request = null;
-  toTop.hidden = true;
+  toTop.inert = true;
   status.hidden = true;
   error.hidden = true;
   article.replaceChildren();

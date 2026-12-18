@@ -12,7 +12,8 @@ document.addEventListener('home-language', syncReader);
 document.addEventListener('themechange', syncReader);
 const printer = cinema.querySelector('.printer');
 const back = cinema.querySelector('.video-links button');
-const previewTitle = cinema.querySelector('#video-title');
+const heading = cinema.querySelector('.preview-heading');
+const description = heading.querySelector('p');
 const sleeves = [...crate.querySelectorAll('.sleeve')];
 const [previous, next, first] = document.querySelectorAll('.flip button');
 const counter = document.querySelector('.flip output');
@@ -115,21 +116,22 @@ async function changeView(opening) {
   }
   function moveScreen() {
     const gap = screenOffset;
-    animate(previewTitle, [{ opacity: 0 }, { opacity: 1 }], 200, opening ? 260 : 60);
-    animate(cinema.querySelector('.video-links'), [{ opacity: 0 }, { opacity: 1 }], 180, opening ? 350 : 0);
+    if (!heading.hidden) animate(heading, [{ opacity: 0 }, { opacity: 1 }], 180, opening ? 0 : 150);
+    animate(cinema.querySelector('.video-links'), [{ opacity: 0 }, { opacity: 1 }], 180, opening ? (repo ? 440 : 330) : 0);
     if (repo) {
       animate(printer.querySelector('.printer-head'), [{ opacity: 0 }, { opacity: 1 }], 160, opening ? 0 : 390);
-      const duration = opening ? 700 : 560;
+      const duration = opening ? 640 : 480;
+      const feed = 'cubic-bezier(.28,.08,.24,1)';
       animate(printer.querySelector('.paper-roll'), [
         { transform: 'translateY(-100%)', opacity: 0 },
         { offset: .08, opacity: 1 },
         { offset: .9, opacity: 1 },
         { transform: 'translateY(0)', opacity: 0 },
-      ], duration);
+      ], duration, 0, feed);
       return animate(printer.querySelector('.printout'), [
         { clipPath: 'inset(0 0 100%)' },
         { clipPath: 'inset(0)' },
-      ], duration);
+      ], duration, 0, feed);
     }
     if (kind === 'blog') return animate(frame, [
       { transform: 'perspective(1400px) rotateY(30deg)', transformOrigin: 'left', opacity: 0 },
@@ -151,7 +153,10 @@ async function changeView(opening) {
     cinema.hidden = !opening;
     if (opening) {
       const title = cover.querySelector('h2').textContent;
-      previewTitle.textContent = title;
+      heading.hidden = kind === 'blog';
+      heading.querySelector('h2').textContent = title;
+      description.textContent = cover.dataset.description?.trim() || '';
+      description.hidden = !description.textContent;
       const source = cinema.querySelector('.video-links a');
       source.href = cover.href;
       for (const label of source.children) label.hidden = label.dataset.source !== kind;
@@ -175,7 +180,7 @@ async function changeView(opening) {
     for (const animation of animations) animation.cancel();
     stage.classList.remove('is-switching');
     stage.inert = false;
-    (opening ? back : cover).focus({ preventScroll: true });
+    (opening ? cinema : cover).focus({ preventScroll: true });
   }
 }
 

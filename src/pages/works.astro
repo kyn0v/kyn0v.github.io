@@ -144,9 +144,13 @@ const CATS = [
   </div>
 
   <dialog id="video-preview" aria-labelledby="video-name">
-    <form method="dialog"><h2 id="video-name"></h2><button aria-label="关闭视频" autofocus>×</button></form>
+    <h2 id="video-name" tabindex="-1" autofocus></h2>
+    <p hidden></p>
     <div class="video-slot"></div>
-    <a target="_blank" rel="noopener noreferrer">去 B 站看 ↗</a>
+    <form method="dialog">
+      <button>← 返回全部作品</button>
+      <a target="_blank" rel="noopener noreferrer">去 B 站看 ↗</a>
+    </form>
   </dialog>
   <script is:inline>
     (() => {
@@ -161,6 +165,9 @@ const CATS = [
           player.src = link.dataset.video;
           player.allowFullscreen = true;
           dialog.querySelector('h2').textContent = player.title;
+          const description = dialog.querySelector('p');
+          description.textContent = link.querySelector('p')?.textContent.trim() || '';
+          description.hidden = !description.textContent;
           dialog.querySelector('a').href = link.href;
           slot.replaceChildren(player);
           dialog.showModal();
@@ -329,8 +336,9 @@ const CATS = [
   #video-preview { width: min(92vw, 820px); margin: auto; padding: 16px; border: 0; border-radius: 8px; background: var(--bg); color: var(--text); }
   #video-preview::backdrop { background: #0009; }
   #video-preview form { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  #video-preview h2 { font-size: 17px; }
-  #video-preview button { cursor: pointer; font-size: 24px; color: inherit; background: none; border: none; width: 40px; height: 40px; }
+  #video-preview h2 { font-size: 20px; }
+  #video-preview p { margin-top: 6px; color: var(--text-dim); }
+  #video-preview button { cursor: pointer; font: inherit; color: inherit; background: none; border: none; padding-block: 10px; }
   #video-preview a { color: var(--link); }
   .video-slot :global(iframe) { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 12px 0; border: none; }
   .profile-bio { max-width: 55ch; margin-top: 12px; color: var(--text-dim); line-height: 1.8; }
