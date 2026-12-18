@@ -80,7 +80,7 @@ resumeView.addEventListener('click', event => {
 });
 
 async function showStars(badge) {
-  const repo = badge.previousElementSibling.pathname;
+  const repo = badge.parentElement.querySelector('.project-link').pathname;
   try {
     const response = await fetch(`https://api.github.com/repos${repo}`, { signal: AbortSignal.timeout(8000) });
     if (!response.ok) return;
@@ -165,13 +165,11 @@ function updateNavigation() {
     else link.removeAttribute('aria-current');
   }
   if (view === 'resume') loadResume();
-  updatePageTitle();
+  document.title = `${prefix} ${viewNames[view]}`;
 }
-function updatePageTitle() {
-  document.title = document.body.dataset.view === 'resume' ? `${document.querySelector('.identity h1').textContent} · ${resumeLink.title}` : 'Jian’s Blog';
-}
+const { prefix, views } = document.querySelector('title').dataset;
+const viewNames = JSON.parse(views);
 updateNavigation();
-document.addEventListener('home-language', updatePageTitle);
 for (const link of viewLinks) {
   link.onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

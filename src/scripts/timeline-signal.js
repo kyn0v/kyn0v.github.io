@@ -3,9 +3,14 @@ const canvas = document.createElement('canvas');
 canvas.setAttribute('aria-hidden', 'true');
 const ctx = canvas.getContext('2d');
 let frame;
+let releaseTimer;
+let activeRow;
 
 function stop() {
   cancelAnimationFrame(frame);
+  clearTimeout(releaseTimer);
+  activeRow?.classList.remove('signal-active');
+  activeRow = null;
   canvas.remove();
 }
 
@@ -18,8 +23,13 @@ function fuzz(phase, age) {
   return Math.tanh(gain * string + .18) * (string > 0 ? 1 : .84);
 }
 
-function pulse(title) {
+function pulse(title, timed = false) {
   stop();
+  if (timed) {
+    activeRow = title.closest('li');
+    activeRow.classList.add('signal-active');
+    releaseTimer = setTimeout(stop, 1800);
+  }
   if (reducedMotion.matches || !ctx) return;
   title.append(canvas);
   const { width, height } = canvas.getBoundingClientRect();
@@ -59,6 +69,7 @@ function pulse(title) {
 }
 
 for (const title of document.querySelectorAll('.archive-title')) {
+  title.closest('li').querySelector('.signal-date').addEventListener('click', () => pulse(title, true));
   title.addEventListener('pointerenter', event => {
     if (event.pointerType === 'mouse') pulse(title);
   });

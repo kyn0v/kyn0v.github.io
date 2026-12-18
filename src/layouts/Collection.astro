@@ -5,6 +5,11 @@ import { PROFILE } from '../data/profile.js';
 import { ENTRIES, TYPE_META } from '../data/entries.js';
 import SocialLinks from '../components/SocialLinks.astro';
 const { view = 'records' } = Astro.props;
+const viewNames = {
+  records: 'Blog',
+  timeline: 'Timeline',
+  resume: 'Resume',
+};
 import { videoEmbed } from '../data/video.js';
 import '../styles/paper.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -31,16 +36,15 @@ function workLink(work) {
 const number = n => String(n).padStart(2, '0');
 ---
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="paper-page">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <ThemeHead light="#e8eae9" dark="#070a10" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f6f4ee'/%3E%3Cpath d='M9 7h14v18H9z' fill='none' stroke='%23637258'/%3E%3Cpath d='M12 12h8m-8 4h6m-6 4h8' stroke='%23637258'/%3E%3C/svg%3E" />
     <meta name="description" content={`${PROFILE.name} 的个人博客，收录影像、播客、代码项目和文章。`} />
     <link rel="stylesheet" href={`${base}/assets/style.css`} />
     {view === 'resume' && <meta name="robots" content="noindex, nofollow" />}
-    <title>{view === 'resume' ? `${PROFILE.name} · 简历 / Resume` : 'Jian’s Blog'}</title>
+    <title data-prefix={PROFILE.titlePrefix} data-views={JSON.stringify(viewNames)}>{PROFILE.titlePrefix} {viewNames[view]}</title>
   </head>
   <body class="paper" data-view={view}>
     <div class="sky" id="sky" aria-hidden="true"><div class="stars"></div></div>
@@ -116,7 +120,9 @@ const number = n => String(n).padStart(2, '0');
                     <span class="archive-icon" role="img" aria-label={TYPE_META[work.type].zh} title={TYPE_META[work.type].zh} data-label-en={TYPE_META[work.type].en}>
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d={TYPE_META[work.type].icon} /></svg>
                     </span>
-                    <time datetime={work.date}>{work.date.slice(5).replace('-', '.')}</time>
+                    <button class="signal-date" type="button" aria-label={`${work.date}，显示 Fuzz 波形`} data-label-en={`${work.date}, show Fuzz waveform`}>
+                      <time datetime={work.date}>{work.date.slice(5).replace('-', '.')}</time>
+                    </button>
                     <a class="archive-title" {...workLink(work)}>{work.title}</a>
                     {work.type !== 'blog' && <a class="archive-source" href={work.link} target="_blank" rel="noopener noreferrer" aria-label={`打开原站：${work.title}`} data-label-en={`Open source: ${work.title}`}>↗</a>}
                   </li>
@@ -177,7 +183,11 @@ const number = n => String(n).padStart(2, '0');
             </svg>
           </button>
         </nav>
-        {PROFILE.slogan && <p class="record-quote" lang="zh-CN">{PROFILE.slogan}</p>}
+        {PROFILE.slogan && (
+          <p class="record-quote" lang="zh-CN">
+            {PROFILE.sloganSource ? <a href={PROFILE.sloganSource} target="_blank" rel="noopener noreferrer">{PROFILE.slogan}</a> : PROFILE.slogan}
+          </p>
+        )}
         <section class="cinema" hidden aria-labelledby="video-title" tabindex="-1">
           <header class="preview-heading">
             <h2 id="video-title"></h2>

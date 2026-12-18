@@ -3,7 +3,6 @@ import { bandMetronome, tibNet } from './entries.js';
 const tibPaper = {
   title: 'TIB-Net: Drone Detection Network With Tiny Iterative Backbone',
   url: 'https://ieeexplore.ieee.org/document/9141228',
-  asOf: '2026-12', scholarCitations: 127, ieeeFullTextViews: 6280,
 };
 
 // 简历数据（单一数据源，中英双语）。
@@ -12,13 +11,14 @@ const tibPaper = {
 // TODO 标记的字段等用户补充后替换。
 
 export const RESUME = {
+  updated: '2026-12-18',
   // 工作经验起始（YYYY-MM）；页面按当前日期动态计算年限
   experienceStart: '2021-05',
 
   // —— 抬头 / 基本信息 ——
   header: {
     name: 'Jian Yang',
-    title: { zh: '后端软件开发工程师', en: 'Backend Software Development Engineer' },
+    title: { zh: '软件开发工程师', en: 'Software Development Engineer' },
     // 只到城市级；隐私考虑，按需填写（可留空则不显示）
     location: { zh: '', en: '' },
     // 邮箱在页面里做防爬混淆，此处仅供参考
@@ -28,8 +28,8 @@ export const RESUME = {
 
   // —— 一句话概述 ——
   summary: {
-    zh: '后端软件开发工程师，{{years}} 年工作经验。现于 Microsoft 365 Substrate Search 团队负责多场景搜索相关性优化，曾参与 Voice & Vision 和 iOS 客户端研发。关注 Agent Harness 与 AI 基础设施，持续实践 Agentic Engineering。',
-    en: 'Backend software engineer with {{years}} years of experience. I work on search relevance across multiple scenarios on the Microsoft 365 Substrate Search team. I previously worked on Voice & Vision and iOS development. I practice agentic engineering and explore agent harnesses and AI infrastructure.',
+    zh: '{{years}} 年工作经验。现于 Microsoft 365 Substrate Search 团队从事多场景搜索业务。曾参与 Voice & Vision 和 iOS 客户端研发。关注 Agent Harness 与 AI 基础设施，持续实践 Agentic Engineering。',
+    en: 'I have {{years}} years of experience in software development. I work on the Microsoft 365 Substrate Search team, developing search services for a range of use cases. I previously worked on Voice & Vision and iOS development. I practice agentic engineering and explore agent harnesses and AI infrastructure.',
   },
 
   // —— 技能 ——
@@ -49,8 +49,8 @@ export const RESUME = {
       period: { zh: '2026.09 – 至今', en: '2026.09 – Present' },
       bullets: [
         {
-          zh: '组织调整后回到搜索团队，负责多个搜索场景的相关性（Relevance）优化，在日常研发中持续实践 Agentic Engineering。',
-          en: 'Returned to the search team after a reorganization. I optimize search relevance across multiple scenarios and apply agentic engineering in day-to-day development.',
+          zh: 'Reorg 后从事多场景搜索业务，在日常研发中持续实践 Agentic Engineering。',
+          en: 'Following the reorg, I develop search services for a range of use cases and apply agentic engineering in day-to-day development.',
         },
       ],
     },
@@ -137,16 +137,23 @@ export const RESUME = {
   projects: [
     {
       name: bandMetronome.title,
-      tag: { zh: '小米手环应用', en: 'Xiaomi Smart Band app' },
       desc: {
-        zh: '使用 Vela JS 为小米手环 9 Pro 开发离线节拍器，支持击拍测速、振动和闪烁提示。累计下载超过 2,000 次，浏览超过 16,000 次。',
-        en: 'Built an offline metronome for the Xiaomi Smart Band 9 Pro with Vela JS, featuring tap tempo, vibration and visual cues. Reached 2,000+ downloads and 16,000+ views.',
+        zh: '用 Vela JS 为小米手环 9 Pro 开发的离线节拍器。',
+        en: 'An offline metronome built with Vela JS for Xiaomi Smart Band 9 Pro.',
       },
+      metrics: [
+        { value: '2000+', label: { zh: '下载量', en: 'Downloads' } },
+        { value: '16000+', label: { zh: '浏览量', en: 'Views' } },
+      ],
       link: bandMetronome.link,
     },
     {
       name: 'TIB-Net',
       paper: tibPaper,
+      metrics: [
+        { value: '127', label: { zh: '被引用', en: 'Citations' } },
+        { value: '6280', label: { zh: '全文浏览', en: 'Full-text views' } },
+      ],
       tag: { zh: '微型无人机检测网络', en: 'Tiny-drone detection network' },
       desc: {
         zh: '硕士期间论文配套代码，迭代式骨干网络用于微型无人机检测。',

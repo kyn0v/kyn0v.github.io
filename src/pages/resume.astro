@@ -112,19 +112,26 @@ const summary = {
           <div class="ri-head">
             <span class="ri-role">
               {p.link
-                ? <a href={p.link} target="_blank" rel="noopener" set:html={bi(p.name)} />
+                ? <a class="project-link" href={p.link} target="_blank" rel="noopener" set:html={bi(p.name)} />
                 : <span set:html={bi(p.name)} />}
+              {p.paper && <a class="paper-link" href={p.paper.url} target="_blank" rel="noopener" title={p.paper.title} aria-label={p.paper.title}>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                  <path d="M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6" />
+                </svg>
+              </a>}
               {p.link?.startsWith('https://github.com/') && <span class="repo-stars" hidden></span>}
-              <span class="ri-tag" set:html={bi(p.tag)} />
+              {p.tag && <span class="ri-tag" set:html={bi(p.tag)} />}
             </span>
           </div>
           <p class="ri-desc" set:html={biLinked(p.desc, p.links)} />
-          {p.paper && <p class="ri-paper">
-            <a href={p.paper.url} target="_blank" rel="noopener">{p.paper.title} ↗</a>
-            <br />
-            <span class="l l-zh">Google Scholar 被引 {p.paper.scholarCitations} 次 · IEEE Xplore 全文浏览 {p.paper.ieeeFullTextViews.toLocaleString('en-US')} 次（截至 {p.paper.asOf}）</span>
-            <span class="l l-en">{p.paper.scholarCitations} citations on Google Scholar · {p.paper.ieeeFullTextViews.toLocaleString('en-US')} full-text views on IEEE Xplore (as of {p.paper.asOf})</span>
-          </p>}
+          {p.metrics?.length > 0 && <dl class="project-metrics">
+            {p.metrics.map(metric => (
+              <div>
+                <dt set:html={bi(metric.label)} />
+                <dd>{metric.value}</dd>
+              </div>
+            ))}
+          </dl>}
         </div>
       ))}
     </section>
@@ -146,6 +153,9 @@ const summary = {
       ))}
     </section>
 
+    <p class="resume-note">
+      <span class="l l-zh">最后更新</span><span class="l l-en">Last updated</span>
+      <time datetime={RESUME.updated}>{RESUME.updated}</time>
+    </p>
   </div>
-
 </Collection>
