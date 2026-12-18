@@ -289,7 +289,7 @@ async function changeView(opening, cover = previewOrigin, restoring = false) {
     cinema.hidden = !opening;
     if (fromTimeline) window.scrollTo(0, opening ? 0 : timelineScroll);
     if (opening) {
-      const title = fromTimeline ? cover.textContent : cover.querySelector('h2').textContent;
+      const title = cover.querySelector('.archive-name, h2').textContent;
       heading.hidden = kind === 'blog';
       heading.querySelector('h2').textContent = title;
       description.textContent = cover.dataset.description?.trim() || '';

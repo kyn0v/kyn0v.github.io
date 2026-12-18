@@ -34,7 +34,7 @@ function pulse(title) {
   selected = title;
   title.closest('li').classList.add('signal-active');
   if (reducedMotion.matches || !ctx) return settle();
-  title.append(canvas);
+  title.querySelector('.archive-name').append(canvas);
   const { width, height } = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
   canvas.width = Math.ceil(width * ratio);
@@ -68,7 +68,6 @@ function pulse(title) {
 
 for (const title of document.querySelectorAll('.archive-title')) {
   const row = title.closest('li');
-  row.querySelector('.signal-date').addEventListener('click', () => pulse(title));
   title.addEventListener('pointerenter', event => {
     if (event.pointerType === 'mouse') pulse(title);
   });

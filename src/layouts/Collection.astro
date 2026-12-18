@@ -120,10 +120,10 @@ const number = n => String(n).padStart(2, '0');
                     <span class="archive-icon" role="img" aria-label={TYPE_META[work.type].zh} title={TYPE_META[work.type].zh} data-label-en={TYPE_META[work.type].en}>
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d={TYPE_META[work.type].icon} /></svg>
                     </span>
-                    <button class="signal-date" type="button" aria-label={`${work.date}，显示 Fuzz 波形`} data-label-en={`${work.date}, show Fuzz waveform`}>
+                    <a class="archive-title" {...workLink(work)}>
                       <time datetime={work.date}>{work.date.slice(5).replace('-', '.')}</time>
-                    </button>
-                    <a class="archive-title" {...workLink(work)}>{work.title}</a>
+                      <span class="archive-name">{work.title}</span>
+                    </a>
                     {work.type !== 'blog' && <a class="archive-source" href={work.link} target="_blank" rel="noopener noreferrer" aria-label={`打开原站：${work.title}`} data-label-en={`Open source: ${work.title}`}>↗</a>}
                   </li>
                 ))}

@@ -132,7 +132,7 @@ function browse(index) {
 
 function updateLabels() {
   updatePin(pin.getAttribute('aria-pressed') === 'true');
-  title.textContent = panel.hidden ? localize('我的歌单', 'My playlists') : (activeSource.querySelector('h2') ?? activeSource).textContent;
+  title.textContent = panel.hidden ? localize('我的歌单', 'My playlists') : (activeSource.querySelector('.archive-name, h2') ?? activeSource).textContent;
   if (!panel.hidden) player.title = localize('网易云音乐：', 'NetEase Music: ') + title.textContent;
   showTracks(viewport.classList.contains('tracks-visible'));
 }
