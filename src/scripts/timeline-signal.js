@@ -3,15 +3,20 @@ const canvas = document.createElement('canvas');
 canvas.setAttribute('aria-hidden', 'true');
 const ctx = canvas.getContext('2d');
 let frame;
-let releaseTimer;
-let activeRow;
+let selected;
 
 function stop() {
   cancelAnimationFrame(frame);
-  clearTimeout(releaseTimer);
-  activeRow?.classList.remove('signal-active');
-  activeRow = null;
+  selected?.closest('li').classList.remove('signal-active');
+  selected?.classList.remove('signal-ready');
+  selected = null;
   canvas.remove();
+}
+
+function settle() {
+  cancelAnimationFrame(frame);
+  canvas.remove();
+  selected.classList.add('signal-ready');
 }
 
 // A plucked string with decaying harmonics, driven into asymmetric clipping.
@@ -23,14 +28,12 @@ function fuzz(phase, age) {
   return Math.tanh(gain * string + .18) * (string > 0 ? 1 : .84);
 }
 
-function pulse(title, timed = false) {
+function pulse(title) {
+  if (selected === title) return;
   stop();
-  if (timed) {
-    activeRow = title.closest('li');
-    activeRow.classList.add('signal-active');
-    releaseTimer = setTimeout(stop, 1800);
-  }
-  if (reducedMotion.matches || !ctx) return;
+  selected = title;
+  title.closest('li').classList.add('signal-active');
+  if (reducedMotion.matches || !ctx) return settle();
   title.append(canvas);
   const { width, height } = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
@@ -48,12 +51,7 @@ function pulse(title, timed = false) {
     ctx.clearRect(0, 0, width, height);
     ctx.globalAlpha = Math.min(1, t * 14);
     ctx.beginPath();
-    if (t >= 1) {
-      ctx.moveTo(0, height / 2);
-      ctx.lineTo(width, height / 2);
-      ctx.stroke();
-      return;
-    }
+    if (t >= 1) return settle();
     for (let i = 0; i <= canvas.width; i++) {
       const position = i / canvas.width;
       const age = t - position * .64;
@@ -69,16 +67,27 @@ function pulse(title, timed = false) {
 }
 
 for (const title of document.querySelectorAll('.archive-title')) {
-  title.closest('li').querySelector('.signal-date').addEventListener('click', () => pulse(title, true));
+  const row = title.closest('li');
+  row.querySelector('.signal-date').addEventListener('click', () => pulse(title));
   title.addEventListener('pointerenter', event => {
     if (event.pointerType === 'mouse') pulse(title);
+  });
+  row.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse' && selected === title && !title.matches(':focus-visible')) stop();
   });
   title.addEventListener('focus', () => {
     if (title.matches(':focus-visible')) pulse(title);
   });
-  for (const event of ['pointerleave', 'blur']) {
-    title.addEventListener(event, () => {
-      if (canvas.parentElement === title && !title.matches(':hover, :focus-visible')) stop();
-    });
-  }
+  title.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (title.classList.contains('signal-ready')) return;
+    event.preventDefault();
+    pulse(title);
+    if (event.detail === 0 && canvas.isConnected) settle();
+  });
 }
+
+document.addEventListener('pointerdown', event => {
+  if (selected && !selected.closest('li').contains(event.target)) stop();
+});
+window.addEventListener('popstate', stop);

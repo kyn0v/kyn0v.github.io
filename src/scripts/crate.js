@@ -179,20 +179,38 @@ for (const link of viewLinks) {
     switchView(link.dataset.view);
   };
 }
-window.addEventListener('popstate', () => {
+function restoreHistory() {
+  if (stage.inert) {
+    stage.addEventListener('preview-ready', restoreHistory, { once: true });
+    return;
+  }
   const view = viewLinks.find(link => link.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, ''))?.dataset.view ?? 'records';
-  if (stage.inert) stage.addEventListener('preview-ready', () => switchView(view), { once: true });
-  else switchView(view);
-});
+  const preview = history.state?.timelinePreview;
+  if (view === 'timeline' && !preview && !cinema.hidden && archive.contains(previewOrigin)) {
+    changeView(false);
+    return;
+  }
+  clearReadme();
+  switchView(view);
+  if (view === 'timeline' && preview) {
+    const entry = [...archive.querySelectorAll('.archive-title')].find(link => link.href === preview);
+    if (entry) changeView(true, entry, true);
+  }
+}
+window.addEventListener('popstate', restoreHistory);
+if (history.state?.timelinePreview) restoreHistory();
 
-async function changeView(opening, cover = previewOrigin) {
+async function changeView(opening, cover = previewOrigin, restoring = false) {
   if (stage.inert) return;
   const fromTimeline = archive.contains(cover);
   const { repo, kind } = cover.dataset;
   if (opening && repo && !(await prepareReadme(cover))) return;
   if (opening) {
     previewOrigin = cover;
-    if (fromTimeline) timelineScroll = window.scrollY;
+    if (fromTimeline) {
+      timelineScroll = restoring ? history.state.timelineScroll : window.scrollY;
+      if (!restoring) history.pushState({ timelinePreview: cover.href, timelineScroll }, '', location.href);
+    }
   }
   const animations = [];
   let skipped = false;
@@ -330,7 +348,10 @@ function flip(step) {
 previous.onclick = () => flip(-1);
 next.onclick = () => flip(1);
 first.onclick = () => flip(-current);
-back.onclick = () => changeView(false);
+back.onclick = () => {
+  if (history.state?.timelinePreview) history.back();
+  else changeView(false);
+};
 document.addEventListener('keydown', event => {
   if (!cinema.hidden) {
     if (event.key === 'Escape' && !event.target.closest('.listening')) back.click();
@@ -378,6 +399,7 @@ crate.addEventListener('pointerup', event => {
   if (swiped) flip(Math.sign(delta));
 });
 stage.addEventListener('click', event => {
+  if (event.defaultPrevented) return;
   if (swiped && event.detail && crate.contains(event.target)) {
     event.preventDefault();
     return;
