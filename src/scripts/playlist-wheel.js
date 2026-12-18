@@ -150,10 +150,15 @@ function openPlayer(item, play = false) {
   pulseScreen();
 }
 
-export function openPodcast(cover) {
+export function openAudio(entry) {
+  const index = items.findIndex(item => item.dataset.link === entry.href);
+  const source = items[index] ?? entry;
+  if (!source.dataset.link) return false;
   showDock(true);
-  openPlayer(cover);
+  if (index >= 0) browse(index);
+  openPlayer(source);
   player.focus({ preventScroll: true });
+  return true;
 }
 
 items.forEach((item, i) => item.addEventListener('click', () => {

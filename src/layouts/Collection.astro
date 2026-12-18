@@ -1,0 +1,204 @@
+---
+import { getCollection } from 'astro:content';
+import ThemeHead from '../components/ThemeHead.astro';
+import { PROFILE } from '../data/profile.js';
+import { ENTRIES, TYPE_META } from '../data/entries.js';
+import SocialLinks from '../components/SocialLinks.astro';
+const { timeline = false } = Astro.props;
+import { videoEmbed } from '../data/video.js';
+import '../styles/paper.css';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const posts = (await getCollection('posts')).sort((a, b) => b.data.date.localeCompare(a.data.date));
+const playlists = ENTRIES.filter(entry => entry.type === 'music')
+  .sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite));
+const articles = posts.map(p => ({ ...p.data, type: 'blog', link: `${base}/posts/${p.slug}/` }));
+const works = [...ENTRIES.filter(e => e.pinned).sort((a,b) => Number(!!b.featured) - Number(!!a.featured)), ...articles];
+const years = new Map();
+for (const work of [...ENTRIES, ...articles].sort((a, b) => b.date.localeCompare(a.date))) {
+  const year = work.date.slice(0, 4);
+  if (!years.has(year)) years.set(year, []);
+  years.get(year).push(work);
+}
+function workLink(work) {
+  const { type, link } = work;
+  return {
+    href: link, target: type === 'blog' ? undefined : '_blank', rel: 'noopener noreferrer',
+    'data-kind': type, 'data-description': work.desc, 'data-link': work.netease,
+    'data-embed': type === 'blog' ? `${link}?reader` : videoEmbed(work),
+    'data-repo': type === 'code' ? link.match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/?$/)?.[1] : undefined,
+  };
+}
+const number = n => String(n).padStart(2, '0');
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <ThemeHead light="#e8eae9" dark="#070a10" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f6f4ee'/%3E%3Cpath d='M9 7h14v18H9z' fill='none' stroke='%23637258'/%3E%3Cpath d='M12 12h8m-8 4h6m-6 4h8' stroke='%23637258'/%3E%3C/svg%3E" />
+    <meta name="description" content={`${PROFILE.name} 的个人博客，收录影像、播客、代码项目和文章。`} />
+    <link rel="stylesheet" href={`${base}/assets/style.css`} />
+    <title>Jian’s Blog</title>
+  </head>
+  <body class="paper" data-view={timeline ? 'timeline' : 'records'}>
+    <div class="sky" id="sky" aria-hidden="true"><div class="stars"></div></div>
+    <div class="paper-wrap">
+      <header class="masthead">
+        <div class="identity">
+          <img src={`${base}/assets/avatar.jpg`} alt="" width="40" height="40" />
+          <h1>{PROFILE.name.replace(/\s+/g, '')}</h1>
+        </div>
+        <button id="languageToggle" type="button" lang="en" aria-label="Switch to English" title="Switch to English">EN</button>
+        <button class="theme-toggle" id="themeToggle" data-label-en="Toggle day and night" aria-label="切换日夜模式" title="切换日夜模式">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.1 22c-5.5 0-10-4.5-10-10S6.6 2 12.1 2c.3 0 .6 0 .9.05a.75.75 0 0 1 .36 1.32 7 7 0 0 0 7.31 11.66.75.75 0 0 1 .98.98A10 10 0 0 1 12.1 22z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM11 1h2v3h-2V1zm0 19h2v3h-2v-3zM3.5 4.9l1.4-1.4 2.1 2.1-1.4 1.4L3.5 4.9zm13.5 13.5l1.4-1.4 2.1 2.1-1.4 1.4-2.1-2.1zM19.1 3.5l1.4 1.4-2.1 2.1-1.4-1.4 2.1-2.1zM5.6 17l1.4 1.4-2.1 2.1-1.4-1.4L5.6 17zM1 11h3v2H1v-2zm19 0h3v2h-3v-2z"/></svg>
+        </button>
+        <a class="switch-view" data-view="timeline" href={`${base}/works/`} data-en="Timeline">时间线</a>
+        <a class="switch-view" data-view="records" href={`${base}/`} data-en="← Back">← 返回</a>
+      </header>
+      <button class="pod-toggle" data-label-en="Music player" aria-controls="listening" aria-expanded="false" aria-label="随身听" title="随身听">♫</button>
+      <aside class="listening" id="listening" data-label-en="Music player" inert aria-label="随身听">
+        <div class="pod">
+          <div class="pod-tools">
+            <button class="pin" data-label-en="Pin player" aria-label="固定随身听" title="固定随身听" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 3h10l-2 3v5l4 4H5l4-4V6z" />
+                <path d="M12 15v7" />
+              </svg>
+            </button>
+          </div>
+          <div class="pod-screen">
+            <div class="pod-glow" aria-hidden="true"></div>
+            <div class="pod-bar"><span>我的歌单</span><b aria-hidden="true"></b></div>
+            <div class="pod-list" role="group" data-label-en="My playlists" aria-label="我的歌单">
+              {playlists.map((item,i) => <button type="button" data-link={item.link} aria-current={i===0 ? 'true' : 'false'} tabindex={i===0 ? 0 : -1}><span>{item.favorite ? '♥ ' : ''}{item.title}</span></button>)}
+            </div>
+            <div class="pod-player" hidden>
+              <div class="pod-viewport" id="pod-viewport">
+                <iframe title="网易云歌单" allow="autoplay"></iframe>
+              </div>
+              <div class="pod-actions">
+                <button class="show-tracks" aria-controls="pod-viewport">播放列表</button>
+                <span class="pod-loading" role="status" data-en="Loading…" hidden>加载中…</span>
+                <button class="retry" data-en="Retry">重试</button>
+              </div>
+            </div>
+          </div>
+          <div class="wheel" role="group" data-label-en="Selection wheel" aria-label="随身听转盘">
+            <button class="menu" data-label-en="Back to menu" aria-label="返回菜单">MENU</button>
+            <button class="back" data-label-en="Previous item" aria-label="上一项">◀◀</button>
+            <button class="forward" data-label-en="Next item" aria-label="下一项">▶▶</button>
+            <a href={playlists[0]?.link} target="_blank" rel="noopener noreferrer" data-label-en="Open on NetEase" aria-label="在网易云打开" title="在网易云打开">↗</a>
+            <button class="confirm" data-label-en="Play from the start" aria-label="从头播放" title="从头播放"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3v18l15-9z"/></svg></button>
+          </div>
+        </div>
+      </aside>
+      <main>
+        <section class="archive" aria-label="时间线" data-label-en="Timeline">
+          <div class="archive-tools">
+            <SocialLinks />
+            <a class="resume-link" href={`${base}/resume/`} data-en="Résumé ↗" target="_blank" rel="noopener noreferrer">简历 ↗</a>
+          </div>
+          {Array.from(years, ([year, entries]) => (
+            <section class="archive-year">
+              <h2>{year}</h2>
+              <ol>
+                {entries.map(work => (
+                  <li>
+                    <time datetime={work.date} aria-describedby={work.dateSource === 'column' ? 'column-date' : undefined}>{work.date.slice(5).replace('-', '.')}{work.dateSource === 'column' && <sup>*</sup>}</time>
+                    <a class="archive-title" {...workLink(work)}>{work.title}</a>
+                    <small data-en={TYPE_META[work.type].en}>{TYPE_META[work.type].zh}</small>
+                    {work.type !== 'blog' && <a class="archive-source" href={work.link} target="_blank" rel="noopener noreferrer" aria-label={`打开原站：${work.title}`} data-label-en={`Open source: ${work.title}`}>↗</a>}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+          {ENTRIES.some(entry => entry.dateSource === 'column') && (
+            <small id="column-date" data-en="* Column creation date, not the article publication date.">* 标注的是专栏创建日期，非文章发布日期。</small>
+          )}
+        </section>
+        <div class="crate">
+          {works.map((work, index) => (
+            <a class="sleeve" {...workLink(work)} data-label-en={`Open ${TYPE_META[work.type].en}: ${work.title}`} data-depth={index} inert={index !== 0} draggable="false" aria-label={`打开${TYPE_META[work.type].zh}：${work.title}`}>
+              <small class="catalogue">JY — {number(index + 1)}　 /　 {work.date.slice(0,4)}</small>
+              <span class="peek-title" aria-hidden="true">{number(index + 1)}　{work.title}</span>
+              {work.cover === 'summer' ? (
+                <svg viewBox="0 0 400 400" aria-hidden="true">
+                  <circle cx="276" cy="116" r="58" fill="#e66d45"/>
+                  <path fill="#86ada7" d="M0 157L48 126 80 143 112 136 174 177 256 138 303 154 400 88V400H0Z"/>
+                  <path fill="#377775" d="M0 124L34 141 80 185 123 190 191 230 267 183 310 177 400 124V400H0Z"/>
+                  <path fill="#153f43" d="M0 184Q80 190 183 265Q296 233 400 172V400H0Z"/>
+                  <path fill="#b5d4c6" d="M0 267H400V400H0Z"/>
+                  {Array.from({length: 32},(_,i) => <path stroke="#f9efd6" stroke-width="2" d={`M${250+Math.sin(i*7)*41} ${270+i*4}h${12+i*1.3}`}/>)}
+                  <path fill="#153f43" d="M0 260Q275 272 220 301T284 400H0Z"/>
+                  <path fill="#c54b2c" d="M250 320h40l-7 6h-25Z"/>
+                  <path fill="none" stroke="#183a39" stroke-width="2" d="M271 321v-16l-8 10 18 9"/>
+                </svg>
+              ) : <div class={`print ${work.type}`} aria-hidden="true"></div>}
+              <h2>{work.title}</h2>
+              <small data-en={`${TYPE_META[work.type].en}　↗`}>{TYPE_META[work.type].zh}　↗</small>
+              <span class="glass-play" aria-hidden="true"></span>
+            </a>
+          ))}
+          {[1, 2, 3].map(depth => <button class="sleeve-edge" data-peek={depth} aria-label={`切换到${works[depth].title}`}></button>)}
+        </div>
+        <div class="readme-notice" role="status">
+            <span class="printing" data-en="Loading README…" hidden>正在读取 README…</span>
+            <div class="print-error" hidden>
+              <span data-en="README unavailable">无法读取 README</span>
+              <button data-en="Retry">重试</button>
+              <a target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+        </div>
+        <nav class="flip" data-label-en="Browse works" aria-label="翻看作品">
+          <button data-label-en="Previous work" aria-label="上一件">
+            <svg viewBox="0 0 28 20" aria-hidden="true"><path d="M2 2h3v16H2zM6 10l10-8v16zm10 0 10-8v16z"/></svg>
+          </button>
+          <output aria-live="polite">01 / {number(works.length)}</output>
+          <button data-label-en="Next work" aria-label="下一件">
+            <svg viewBox="0 0 28 20" aria-hidden="true"><path d="M26 2h-3v16h3zM22 10 12 2v16zM12 10 2 2v16z"/></svg>
+          </button>
+          <button class="first-record" data-label-en="Back to first record" aria-label="回到第一张" title="回到第一张" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 5v6h6M3 11a9 9 0 1 1 2 7" />
+            </svg>
+          </button>
+        </nav>
+        {PROFILE.slogan && <p class="record-quote" lang="zh-CN">{PROFILE.slogan}</p>}
+        <section class="cinema" hidden aria-labelledby="video-title" tabindex="-1">
+          <header class="preview-heading">
+            <h2 id="video-title"></h2>
+            <p hidden></p>
+          </header>
+          <div class="video-frame"></div>
+          <div class="printer" hidden>
+            <div class="printer-head" aria-hidden="true"></div>
+            <div class="printout" tabindex="0" role="region" aria-label="README">
+              <article></article>
+            </div>
+            <div class="paper-roll" aria-hidden="true"></div>
+            <button type="button" class="paper-top" aria-label="回到顶部" data-label-en="Back to top" title="回到顶部" inert>
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 3h12M5 11l5-5 5 5M10 6v11" />
+              </svg>
+            </button>
+          </div>
+          <div class="video-links">
+            <button type="button" data-en="← Back">← 返回</button>
+            <a target="_blank" rel="noopener noreferrer">
+              <span data-source="video">Bilibili ↗</span>
+              <span data-source="code" hidden>GitHub ↗</span>
+              <span data-source="blog" data-en="Open article ↗" hidden>打开原文 ↗</span>
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script is:inline src={`${base}/assets/site.js`}></script>
+    <script>
+      import '../scripts/crate.js';
+    </script>
+  </body>
+</html>

@@ -12,19 +12,19 @@ export const ENTRIES = [
   { date: "2017-01-12", type: "code", title: "course_experiments · 课程实验", desc: "本科期间一些课程的 C++ 实验代码合集。", link: "https://github.com/kyn0v/course_experiments" },
 
   // —— 视频：B 站投稿（space.bilibili.com/12334638，多为吉他/音乐 cover）——
-  { date: "2026-01-07", type: "video", title: "《Sins Of The Father》尾奏cover", link: "https://www.bilibili.com/video/BV1pvimBhEbH" },
-  { date: "2025-04-20", type: "video", title: "《好不容易》-cover", link: "https://www.bilibili.com/video/BV1jP58zAE3w" },
+  { date: "2026-01-07", type: "video", title: "Sins Of The Father (尾奏 Cover)", link: "https://www.bilibili.com/video/BV1pvimBhEbH" },
+  { date: "2025-04-20", type: "video", title: "好不容易 (Cover)", link: "https://www.bilibili.com/video/BV1jP58zAE3w" },
   { date: "2024-07-29", type: "video", pinned: true, featured: true, cover: "summer", title: "快乐の夏天", desc: "石台夏日", link: "https://www.bilibili.com/video/BV1HYvPe8EjD" },
-  { date: "2024-07-07", type: "video", title: "《搬家》cover-补票", link: "https://www.bilibili.com/video/BV1AFhQe9EDN" },
+  { date: "2024-07-07", type: "video", title: "搬家 (Cover) · 补票", link: "https://www.bilibili.com/video/BV1AFhQe9EDN" },
   { date: "2024-02-10", type: "video", pinned: true, title: "我们的冷耍黄金转场", desc: "酷玩曼谷演出", link: "https://www.bilibili.com/video/BV1hB421z72Z" },
   { date: "2022-12-24", type: "video", title: "Bubble Gum (Cover)", link: "https://www.bilibili.com/video/BV14M41117Cd" },
-  { date: "2022-10-16", type: "video", title: "采石-万青 (Cover)", link: "https://www.bilibili.com/video/BV1Ht4y1F7mJ" },
-  { date: "2022-10-07", type: "video", title: "Autumn Leaves - Eric Clapton (尾奏Cover)", link: "https://www.bilibili.com/video/BV1z8411x7DG" },
+  { date: "2022-10-16", type: "video", title: "采石 · 万青 (Cover)", link: "https://www.bilibili.com/video/BV1Ht4y1F7mJ" },
+  { date: "2022-10-07", type: "video", title: "Autumn Leaves · Eric Clapton (尾奏 Cover)", link: "https://www.bilibili.com/video/BV1z8411x7DG" },
   { date: "2022-09-18", type: "video", title: "狂人皮埃罗插曲 (Cover)", link: "https://www.bilibili.com/video/BV1Sd4y1u75r" },
-  { date: "2022-08-27", type: "video", title: "No Surprises - Radiohead（Cover/On-Call Song）", link: "https://www.bilibili.com/video/BV1aT411F7ji" },
+  { date: "2022-08-27", type: "video", title: "No Surprises · Radiohead (Cover) · On-Call Song", link: "https://www.bilibili.com/video/BV1aT411F7ji" },
 
   // —— 播客：小宇宙《家庭自制》——
-  { date: "2025-11-24", type: "podcast", pinned: true, netease: "https://music.163.com/djradio?id=1230534551", title: "播客《家庭自制》", desc: "感受绝对真实，欢迎来到家庭自制", link: "https://www.xiaoyuzhoufm.com/podcast/67dff6130ff066afdbb00285" },
+  { date: "2025-11-24", type: "podcast", pinned: true, netease: "https://music.163.com/djradio?id=1230534551", title: "家庭自制", desc: "感受绝对真实，欢迎来到家庭自制", link: "https://www.xiaoyuzhoufm.com/podcast/67dff6130ff066afdbb00285" },
 
   // —— 音乐：网易云 youngjjj 自建歌单（简介取自歌单本身）——
   { date: "2025-05-05", type: "music", title: "快乐小分队 — 未知欢愉", desc: "Joy Division Unknown Pleasures · 一份阅读札记", link: "https://music.163.com/playlist?id=13671191614" },
@@ -39,19 +39,21 @@ export const ENTRIES = [
   { date: "2022-01-04", type: "music", title: "Real.Guitar", desc: "", link: "https://music.163.com/playlist?id=7221856852" },
   { date: "2021-04-08", type: "music", title: "毕业时", desc: "小小少年，又毕业了。", link: "https://music.163.com/playlist?id=6701421943" },
   { date: "2016-01-17", type: "music", title: "电影配乐", desc: "配乐承载着电影的气息", link: "https://music.163.com/playlist?id=155449195" },
-  { date: "2015-03-09", type: "music", favorite: true, title: "youngjjj 喜欢的音乐", desc: "", link: "https://music.163.com/playlist?id=57196439" },
-  // —— 知乎专栏（zhihu.com/people/youngjjj/columns，日期为专栏创建时间）——
-  { date: "2026-06-28", type: "column", title: "知乎专栏《Harness Exploration》", desc: "记录 Harness 的学习与思考。", link: "https://www.zhihu.com/column/c_2054657432937402668" },
-  { date: "2020-08-12", type: "column", title: "知乎专栏《乐理入门》", desc: "从音程开始，记录乐理学习。", link: "https://www.zhihu.com/column/c_1293685947536637952" },
-  { date: "2018-07-26", type: "column", title: "知乎专栏《CV学习之目标检测》", desc: "目标检测方向的论文阅读笔记。", link: "https://www.zhihu.com/column/c_1022508397446475776" },
+  { date: "2015-03-09", type: "music", favorite: true, title: "我喜欢的音乐", desc: "", link: "https://music.163.com/playlist?id=57196439" },
+  // —— 知乎专栏和文章 ——
+  { date: "2026-06-28", dateSource: "column", type: "article", title: "Learn Harness Engineering", desc: "近期对 AI Harness 的思考。", link: "https://zhuanlan.zhihu.com/p/2054713821470646532" },
+  { date: "2020-08-12", dateSource: "column", type: "article", title: "「Intervals」Introduction", desc: "介绍音程。", link: "https://zhuanlan.zhihu.com/p/390464072" },
+  { date: "2018-07-26", type: "column", title: "CV 学习之目标检测", desc: "目标检测方向的论文阅读笔记。", link: "https://www.zhihu.com/column/c_1022508397446475776" },
 ];
 
+const article = { zh: '文章', en: 'Article' };
 export const TYPE_META = {
-  code:    { emoji: "⌨️", label: "代码", color: "var(--c-code)" },
-  video:   { emoji: "🎬", label: "视频", color: "var(--c-video)" },
-  blog:    { emoji: "📖", label: "文字", color: "var(--c-blog)" },
-  photo:   { emoji: "📷", label: "摄影", color: "var(--c-photo)" },
-  music:   { emoji: "🎵", label: "音乐", color: "var(--c-music)" },
-  podcast: { emoji: "🎙️", label: "播客", color: "var(--c-podcast)" },
-  column:  { emoji: "📰", label: "专栏", color: "var(--c-column)" },
+  code:    { zh: '项目', en: 'Project' },
+  video:   { zh: '影像', en: 'Film' },
+  blog: article,
+  photo:   { zh: '摄影', en: 'Photo' },
+  music:   { zh: '歌单', en: 'Playlist' },
+  podcast: { zh: '播客', en: 'Podcast' },
+  column:  { zh: '专栏', en: 'Column' },
+  article,
 };

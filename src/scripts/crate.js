@@ -1,6 +1,6 @@
 import { localize } from './home-language.js';
 import { clearReadme, prepareReadme } from './readme.js';
-import { openPodcast } from './playlist-wheel.js';
+import { openAudio } from './playlist-wheel.js';
 
 const crate = document.querySelector('.crate');
 const cinema = document.querySelector('.cinema');
@@ -71,12 +71,44 @@ const fold = [
   { transform: 'perspective(1000px) translate(15%,0) rotateX(87deg)', boxShadow: '0 5px 10px #0005', opacity: 0 },
 ];
 
+const archive = stage.querySelector('.archive');
+const timelineLink = document.querySelector('a[data-view="timeline"]');
+let previewOrigin;
+let timelineScroll = 0;
 let screenOffset = 0;
-async function changeView(opening) {
+
+function switchView(view) {
+  if (document.body.dataset.view === view) return;
+  clearReadme();
+  frame.replaceChildren();
+  cinema.hidden = true;
+  document.body.dataset.view = view;
+  window.scrollTo(0, 0);
+}
+for (const link of document.querySelectorAll('.switch-view')) {
+  link.onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (stage.inert) return;
+    history.pushState(null, '', link.href);
+    switchView(link.dataset.view);
+  };
+}
+window.addEventListener('popstate', () => {
+  const view = location.pathname.replace(/\/$/, '') === timelineLink.pathname.replace(/\/$/, '') ? 'timeline' : 'records';
+  if (stage.inert) stage.addEventListener('preview-ready', () => switchView(view), { once: true });
+  else switchView(view);
+});
+
+async function changeView(opening, cover = previewOrigin) {
   if (stage.inert) return;
-  const cover = sleeves[current];
+  const fromTimeline = archive.contains(cover);
   const { repo, kind } = cover.dataset;
   if (opening && repo && !(await prepareReadme(cover))) return;
+  if (opening) {
+    previewOrigin = cover;
+    if (fromTimeline) timelineScroll = window.scrollY;
+  }
   const animations = [];
   let skipped = false;
   function skipOpening(event) {
@@ -101,6 +133,7 @@ async function changeView(opening) {
     }
   }
   function moveRecord() {
+    if (fromTimeline) return animate(archive, [{ opacity: 1 }, { opacity: 0 }], 160);
     for (const depth of [1, 2, 3]) {
       const sleeve = crate.querySelector(`[data-depth="${depth}"]`);
       if (sleeve) animate(sleeve, [{ opacity: 1 }, { opacity: 0, translate: '5% 6%' }], 240, opening ? depth * 55 : 330 + depth * 55);
@@ -151,8 +184,9 @@ async function changeView(opening) {
     if (!opening && !repo && kind !== 'blog') frame.replaceChildren();
     if (!reduced.matches) await runPhase(opening ? moveRecord() : moveScreen());
     cinema.hidden = !opening;
+    if (fromTimeline) window.scrollTo(0, opening ? 0 : timelineScroll);
     if (opening) {
-      const title = cover.querySelector('h2').textContent;
+      const title = fromTimeline ? cover.textContent : cover.querySelector('h2').textContent;
       heading.hidden = kind === 'blog';
       heading.querySelector('h2').textContent = title;
       description.textContent = cover.dataset.description?.trim() || '';
@@ -170,7 +204,7 @@ async function changeView(opening) {
         embed.src = cover.dataset.embed;
         embed.allowFullscreen = kind === 'video';
         frame.replaceChildren(embed);
-        screenOffset = baseline - frame.getBoundingClientRect().bottom;
+        screenOffset = fromTimeline ? 0 : baseline - frame.getBoundingClientRect().bottom;
       }
     } else if (repo) clearReadme();
     else if (kind === 'blog') frame.replaceChildren();
@@ -181,6 +215,7 @@ async function changeView(opening) {
     stage.classList.remove('is-switching');
     stage.inert = false;
     (opening ? cinema : cover).focus({ preventScroll: true });
+    stage.dispatchEvent(new Event('preview-ready'));
   }
 }
 
@@ -218,6 +253,7 @@ document.addEventListener('keydown', event => {
   }
   if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('.listening')) return;
   if (event.key === 'Escape') clearReadme();
+  if (document.body.dataset.view === 'timeline') return;
   if (event.key === 'Home') {
     event.preventDefault();
     flip(-current);
@@ -256,21 +292,19 @@ crate.addEventListener('pointerup', event => {
   swiped = Math.abs(delta) > 36;
   if (swiped) flip(Math.sign(delta));
 });
-crate.addEventListener('click', event => {
-  if (swiped && event.detail) {
+stage.addEventListener('click', event => {
+  if (swiped && event.detail && crate.contains(event.target)) {
     event.preventDefault();
     return;
   }
-  const cover = event.target.closest('.sleeve');
+  const cover = event.target.closest('.sleeve, .archive-title');
   if (!cover || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  if (cover.dataset.kind === 'podcast') {
-    if (cover.dataset.link) {
-      event.preventDefault();
-      openPodcast(cover);
-    }
+  clearReadme();
+  if (cover.dataset.kind === 'music' || cover.dataset.kind === 'podcast') {
+    if (openAudio(cover)) event.preventDefault();
     return;
   }
   if (!cover.dataset.embed && !cover.dataset.repo) return;
   event.preventDefault();
-  changeView(true);
+  changeView(true, cover);
 });
