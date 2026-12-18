@@ -3,17 +3,12 @@
   // ---------- 日夜主题切换 ----------
   const root = document.documentElement;
   const btn = document.getElementById("themeToggle");
-  const saved = localStorage.getItem("theme");
-  const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-  const initial = saved || (prefersLight ? "light" : "dark");
-  if (initial === "light") root.setAttribute("data-theme", "light");
   if (btn) {
     btn.addEventListener("click", () => {
       const isLight = root.getAttribute("data-theme") === "light";
-      if (isLight) root.removeAttribute("data-theme");
-      else root.setAttribute("data-theme", "light");
-      localStorage.setItem("theme", isLight ? "dark" : "light");
-      document.dispatchEvent(new CustomEvent("themechange", { detail: { theme: isLight ? "dark" : "light" } }));
+      const theme = isLight ? "dark" : "light";
+      try { localStorage.setItem("theme", theme); } catch {}
+      document.dispatchEvent(new CustomEvent("themechange", { detail: { theme } }));
     });
   }
 

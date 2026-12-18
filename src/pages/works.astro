@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { ENTRIES, TYPE_META } from '../data/entries.js';
+import { videoEmbed } from '../data/video.js';
 import { PROFILE } from '../data/profile.js';
 import { getCollection } from 'astro:content';
 
@@ -87,7 +88,7 @@ const CATS = [
           const external = e.link.startsWith('http');
           return (
             <div class="pin-card" style={`--type-color:${meta.color}`}>
-              <a class="card-link" href={e.link} target={external ? '_blank' : null}>
+              <a class="card-link" href={e.link} data-video={videoEmbed(e)} target={external ? '_blank' : null}>
                 <div class="pin-top">
                   <span class="badge" title={meta.label}>{meta.emoji}</span>
                   <span class="pin-date">{e.date}</span>
@@ -124,7 +125,7 @@ const CATS = [
             <div class="entry" data-type={e.type} style={`--type-color:${meta.color}`}>
               <div class="date">{e.date}</div>
               <div class="card">
-                <a class="card-link" href={e.link} target={external ? '_blank' : null}>
+                <a class="card-link" href={e.link} data-video={videoEmbed(e)} target={external ? '_blank' : null}>
                   <span class="badge" title={meta.label}>{meta.emoji}</span>
                   <h3>{e.title}</h3>
                   {e.desc && <p>{e.desc}</p>}
@@ -141,6 +142,33 @@ const CATS = [
       <div class="empty" id="timeline-empty" style="display:none">这个分类暂时还没有作品 ~</div>
     </section>
   </div>
+
+  <dialog id="video-preview" aria-labelledby="video-name">
+    <form method="dialog"><h2 id="video-name"></h2><button aria-label="关闭视频" autofocus>×</button></form>
+    <div class="video-slot"></div>
+    <a target="_blank" rel="noopener noreferrer">去 B 站看 ↗</a>
+  </dialog>
+  <script is:inline>
+    (() => {
+      const dialog = document.querySelector('#video-preview');
+      const slot = dialog.querySelector('.video-slot');
+      document.querySelectorAll('a[data-video]').forEach(link => {
+        link.addEventListener('click', event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          const player = document.createElement('iframe');
+          player.title = link.querySelector('h3').textContent;
+          player.src = link.dataset.video;
+          player.allowFullscreen = true;
+          dialog.querySelector('h2').textContent = player.title;
+          dialog.querySelector('a').href = link.href;
+          slot.replaceChildren(player);
+          dialog.showModal();
+        });
+      });
+      dialog.addEventListener('close', () => slot.replaceChildren());
+    })();
+  </script>
 
   <!-- 评论抽屉（时间线条目专属 Giscus） -->
   <div class="comment-drawer" id="commentDrawer" aria-hidden="true">
@@ -298,6 +326,13 @@ const CATS = [
 </Base>
 
 <style>
+  #video-preview { width: min(92vw, 820px); margin: auto; padding: 16px; border: 0; border-radius: 8px; background: var(--bg); color: var(--text); }
+  #video-preview::backdrop { background: #0009; }
+  #video-preview form { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #video-preview h2 { font-size: 17px; }
+  #video-preview button { cursor: pointer; font-size: 24px; color: inherit; background: none; border: none; width: 40px; height: 40px; }
+  #video-preview a { color: var(--link); }
+  .video-slot :global(iframe) { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 12px 0; border: none; }
   .profile-bio { max-width: 55ch; margin-top: 12px; color: var(--text-dim); line-height: 1.8; }
   .profile-bio p + p { margin-top: 10px; }
 </style>

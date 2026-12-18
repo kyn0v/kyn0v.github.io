@@ -24,7 +24,7 @@ export const ENTRIES = [
   { date: "2022-08-27", type: "video", title: "No Surprises - Radiohead（Cover/On-Call Song）", link: "https://www.bilibili.com/video/BV1aT411F7ji" },
 
   // —— 播客：小宇宙《家庭自制》——
-  { date: "2025-11-24", type: "podcast", pinned: true, title: "播客《家庭自制》", desc: "感受绝对真实，欢迎来到家庭自制", link: "https://www.xiaoyuzhoufm.com/podcast/67dff6130ff066afdbb00285" },
+  { date: "2025-11-24", type: "podcast", pinned: true, netease: "https://music.163.com/djradio?id=1230534551", title: "播客《家庭自制》", desc: "感受绝对真实，欢迎来到家庭自制", link: "https://www.xiaoyuzhoufm.com/podcast/67dff6130ff066afdbb00285" },
 
   // —— 音乐：网易云 youngjjj 自建歌单（简介取自歌单本身）——
   { date: "2025-05-05", type: "music", title: "快乐小分队 — 未知欢愉", desc: "Joy Division Unknown Pleasures · 一份阅读札记", link: "https://music.163.com/playlist?id=13671191614" },

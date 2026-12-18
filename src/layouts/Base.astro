@@ -1,5 +1,6 @@
 ---
 import { PROFILE } from '../data/profile.js';
+import ThemeHead from '../components/ThemeHead.astro';
 const { title = PROFILE.name, description = [PROFILE.name, PROFILE.slogan].filter(Boolean).join(' · '), noindex = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
@@ -8,12 +9,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <ThemeHead light="#f7efd8" dark="#070a10" />
   <title>{title}</title>
   <meta name="description" content={description} />
   {noindex && <meta name="robots" content="noindex, nofollow" />}
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" />
   <link rel="stylesheet" href={`${base}/assets/style.css`} />
 </head>
 <body>

@@ -1,6 +1,18 @@
 import { localize } from './home-language.js';
+import { clearReadme, prepareReadme } from './readme.js';
+import { openPodcast } from './playlist-wheel.js';
 
 const crate = document.querySelector('.crate');
+const cinema = document.querySelector('.cinema');
+const frame = cinema.querySelector('.video-frame');
+function syncReader() {
+  frame.querySelector('iframe[data-kind="blog"]')?.contentDocument?.dispatchEvent(new Event('readerchange'));
+}
+document.addEventListener('home-language', syncReader);
+document.addEventListener('themechange', syncReader);
+const printer = cinema.querySelector('.printer');
+const back = cinema.querySelector('.video-links button');
+const previewTitle = cinema.querySelector('#video-title');
 const sleeves = [...crate.querySelectorAll('.sleeve')];
 const [previous, next, first] = document.querySelectorAll('.flip button');
 const counter = document.querySelector('.flip output');
@@ -18,18 +30,158 @@ for (const edge of edges) {
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let current = 0;
 
+// Seven segments, clockwise from the top, with the middle bar last.
+const segments = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
+const bars = [
+  'M2 1h12l-2 2H4z', 'M15 2v11l-2-1V4z', 'M15 15v11l-2-2v-8z',
+  'M2 27h12l-2-2H4z', 'M1 15v11l2-2v-8z', 'M1 2v11l2-1V4z', 'M2 14l2-1h8l2 1-2 1H4z',
+];
+function digits(value) {
+  return [...String(value).padStart(2, '0')].map(digit => {
+    const paths = bars.map((path, i) => {
+      const lit = segments[digit].includes('abcdefg'[i]);
+      return `<path d="${path}" opacity="${lit ? 1 : .1}"/>`;
+    });
+    return `<svg aria-hidden="true" viewBox="0 0 16 28">${paths.join('')}</svg>`;
+  }).join('');
+}
+function updateCounter() {
+  counter.innerHTML = `<span>${digits(current + 1)}</span><i></i><span>${digits(sleeves.length)}</span>`;
+}
+updateCounter();
+
 function updateLabels() {
   edges.forEach(edge => {
     const target = sleeves[(current + Number(edge.dataset.peek)) % sleeves.length];
     edge.setAttribute('aria-label', localize('切换到', 'Show ') + target.querySelector('h2').textContent);
   });
-  counter.setAttribute('aria-label', sleeves[current].getAttribute('aria-label'));
+  counter.setAttribute('aria-label', `${current + 1} / ${sleeves.length} · ${sleeves[current].querySelector('h2').textContent}`);
 }
 updateLabels();
 document.addEventListener('home-language', updateLabels);
 
+const stage = crate.closest('main');
+const flipNav = stage.querySelector('.flip');
+const fold = [
+  { transform: 'perspective(1000px) translate(0,0) rotateX(0deg)', opacity: 1 },
+  { offset: .3, transform: 'perspective(1000px) translate(9%,-5%) scale(1.045) rotateX(0deg)', boxShadow: '0 26px 42px #0004', opacity: 1 },
+  { offset: .46, transform: 'perspective(1000px) translate(15%,-5%) scale(1.045) rotateX(0deg)', opacity: 1, easing: 'ease-in' },
+  { offset: .84, transform: 'perspective(1000px) translate(15%,0) rotateX(68deg)', opacity: 1 },
+  { transform: 'perspective(1000px) translate(15%,0) rotateX(87deg)', boxShadow: '0 5px 10px #0005', opacity: 0 },
+];
+
+let screenOffset = 0;
+async function changeView(opening) {
+  if (stage.inert) return;
+  const cover = sleeves[current];
+  const { repo, kind } = cover.dataset;
+  if (opening && repo && !(await prepareReadme(cover))) return;
+  const animations = [];
+  let skipped = false;
+  function skipOpening(event) {
+    if (event.target.closest('.masthead, .listening, .pod-toggle')) return;
+    skipped = true;
+    for (const animation of animations) animation.finish();
+  }
+  function animate(element, frames, duration, delay = 0, easing = 'ease-in-out') {
+    const animation = element.animate(frames, {
+      duration, delay, fill: 'both', easing, direction: opening ? 'normal' : 'reverse',
+    });
+    animations.push(animation);
+    return animation;
+  }
+  async function runPhase(animation) {
+    // Background webviews can suspend the animation clock while timers still run.
+    const timeout = setTimeout(() => animation.finish(), animation.effect.getTiming().duration + 100);
+    try {
+      await animation.finished;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  function moveRecord() {
+    for (const depth of [1, 2, 3]) {
+      const sleeve = crate.querySelector(`[data-depth="${depth}"]`);
+      if (sleeve) animate(sleeve, [{ opacity: 1 }, { opacity: 0, translate: '5% 6%' }], 240, opening ? depth * 55 : 330 + depth * 55);
+    }
+    for (const element of [flipNav, stage.querySelector('.record-quote')]) {
+      if (element) animate(element, [{ opacity: 1 }, { opacity: 0 }], 190, opening ? 0 : 520);
+    }
+    if (kind === 'blog') return animate(cover, [
+      { transform: 'perspective(950px) rotateY(0)', transformOrigin: 'left', opacity: 1 },
+      { transform: 'perspective(950px) rotateY(-88deg)', transformOrigin: 'left', opacity: 0 },
+    ], 720);
+    return animate(cover, fold, opening ? 860 : 750);
+  }
+  function moveScreen() {
+    const gap = screenOffset;
+    animate(previewTitle, [{ opacity: 0 }, { opacity: 1 }], 200, opening ? 260 : 60);
+    animate(cinema.querySelector('.video-links'), [{ opacity: 0 }, { opacity: 1 }], 180, opening ? 350 : 0);
+    if (repo) {
+      animate(printer.querySelector('.printer-head'), [{ opacity: 0 }, { opacity: 1 }], 160, opening ? 0 : 390);
+      const duration = opening ? 700 : 560;
+      animate(printer.querySelector('.paper-roll'), [
+        { transform: 'translateY(-100%)', opacity: 0 },
+        { offset: .08, opacity: 1 },
+        { offset: .9, opacity: 1 },
+        { transform: 'translateY(0)', opacity: 0 },
+      ], duration);
+      return animate(printer.querySelector('.printout'), [
+        { clipPath: 'inset(0 0 100%)' },
+        { clipPath: 'inset(0)' },
+      ], duration);
+    }
+    if (kind === 'blog') return animate(frame, [
+      { transform: 'perspective(1400px) rotateY(30deg)', transformOrigin: 'left', opacity: 0 },
+      { transform: 'none', transformOrigin: 'left', opacity: 1 },
+    ], 530);
+    return animate(frame, [
+      { transform: `translateY(${gap}px) scale(.55,.025)`, opacity: 0, transformOrigin: 'bottom' },
+      { offset: .32, opacity: 1 },
+      { transform: 'none', opacity: 1, transformOrigin: 'bottom' },
+    ], opening ? 540 : 360);
+  }
+  if (opening && repo) document.addEventListener('click', skipOpening, true);
+  stage.inert = true;
+  stage.classList.add('is-switching');
+  try {
+    const baseline = crate.getBoundingClientRect().bottom;
+    if (!opening && !repo && kind !== 'blog') frame.replaceChildren();
+    if (!reduced.matches) await runPhase(opening ? moveRecord() : moveScreen());
+    cinema.hidden = !opening;
+    if (opening) {
+      const title = cover.querySelector('h2').textContent;
+      previewTitle.textContent = title;
+      const source = cinema.querySelector('.video-links a');
+      source.href = cover.href;
+      for (const label of source.children) label.hidden = label.dataset.source !== kind;
+      cinema.dataset.kind = kind;
+      frame.hidden = Boolean(repo);
+      printer.hidden = !repo;
+      if (!repo) {
+        const embed = document.createElement('iframe');
+        embed.dataset.kind = kind;
+        embed.title = title;
+        embed.src = cover.dataset.embed;
+        embed.allowFullscreen = kind === 'video';
+        frame.replaceChildren(embed);
+        screenOffset = baseline - frame.getBoundingClientRect().bottom;
+      }
+    } else if (repo) clearReadme();
+    else if (kind === 'blog') frame.replaceChildren();
+    if (!reduced.matches && !skipped) await runPhase(opening ? moveScreen() : moveRecord());
+  } finally {
+    document.removeEventListener('click', skipOpening, true);
+    for (const animation of animations) animation.cancel();
+    stage.classList.remove('is-switching');
+    stage.inert = false;
+    (opening ? back : cover).focus({ preventScroll: true });
+  }
+}
+
 function flip(step) {
-  if (!step) return;
+  if (!step || stage.inert) return;
+  clearReadme();
   const outgoing = sleeves[current];
   const moveFocus = document.activeElement === outgoing;
   current = (current + step + sleeves.length) % sleeves.length;
@@ -40,7 +192,7 @@ function flip(step) {
   updateLabels();
   first.disabled = current === 0;
   const front = sleeves[current];
-  counter.querySelector('span').textContent = String(current + 1).padStart(2, '0');
+  updateCounter();
   if (moveFocus) front.focus({ preventScroll: true });
   if (!reduced.matches) {
     const lifted = step > 0 ? outgoing : front;
@@ -53,8 +205,14 @@ function flip(step) {
 previous.onclick = () => flip(-1);
 next.onclick = () => flip(1);
 first.onclick = () => flip(-current);
+back.onclick = () => changeView(false);
 document.addEventListener('keydown', event => {
+  if (!cinema.hidden) {
+    if (event.key === 'Escape' && !event.target.closest('.listening')) back.click();
+    return;
+  }
   if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('.listening')) return;
+  if (event.key === 'Escape') clearReadme();
   if (event.key === 'Home') {
     event.preventDefault();
     flip(-current);
@@ -80,7 +238,7 @@ crate.addEventListener('wheel', event => {
 let startX;
 let swiped = false;
 crate.addEventListener('pointerdown', event => {
-  if (!event.isPrimary || event.target.closest('.sleeve-edge')) return;
+  if (!event.isPrimary || !event.target.closest('.sleeve')) return;
   swiped = false;
   startX = event.clientX;
   sleeves[current].setPointerCapture(event.pointerId);
@@ -94,5 +252,20 @@ crate.addEventListener('pointerup', event => {
   if (swiped) flip(Math.sign(delta));
 });
 crate.addEventListener('click', event => {
-  if (swiped && event.detail) event.preventDefault();
+  if (swiped && event.detail) {
+    event.preventDefault();
+    return;
+  }
+  const cover = event.target.closest('.sleeve');
+  if (!cover || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (cover.dataset.kind === 'podcast') {
+    if (cover.dataset.link) {
+      event.preventDefault();
+      openPodcast(cover);
+    }
+    return;
+  }
+  if (!cover.dataset.embed && !cover.dataset.repo) return;
+  event.preventDefault();
+  changeView(true);
 });

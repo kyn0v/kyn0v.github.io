@@ -1,0 +1,21 @@
+---
+const { light, dark } = Astro.props;
+---
+<meta name="theme-color" content={light} data-light={light} data-dark={dark} />
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const color = document.querySelector('meta[name="theme-color"]');
+    function apply(theme) {
+      root.dataset.theme = theme;
+      root.style.colorScheme = theme;
+      color.content = color.dataset[theme];
+      root.style.backgroundColor = color.content;
+    }
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch {}
+    apply(saved === 'light' || saved === 'dark' ? saved :
+      matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.addEventListener('themechange', event => apply(event.detail.theme));
+  })();
+</script>

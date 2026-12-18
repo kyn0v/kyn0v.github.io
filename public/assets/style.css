@@ -1,3 +1,11 @@
+  @font-face {
+    font-family: 'Maple Mono'; src: url('./fonts/MapleMono.woff2') format('woff2');
+    font-weight: 300 700; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Maple Mono'; src: url('./fonts/MapleMono-Italic.woff2') format('woff2');
+    font-style: italic; font-weight: 300 700; font-display: swap;
+  }
   :root {
     /* ---- Cactus DARK palette (night / meteor) ---- */
     --bg: #1d1f21;
@@ -23,11 +31,7 @@
 
     --sky-opacity: 1;
 
-    /* fonts: Latin/code keep geek monospace, Chinese reads in 霞鹜文楷 */
-    --font-mono: "Menlo", "Meslo LG", "SFMono-Regular", "Consolas", "Liberation Mono", monospace;
-    --font-body: "Menlo", "Meslo LG", "SFMono-Regular", "Consolas",
-                 "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
-                 "Microsoft YaHei", "Liberation Mono", monospace;
+    --font-body: 'Maple Mono', 'Songti SC', 'STSong', 'SimSun', monospace;
   }
 
   /* ---- Cactus LIGHT palette (day) · 暖读纸质色 ---- */
@@ -57,6 +61,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   html, body { height: 100%; }
+  button, input, select, textarea, code, pre, kbd, samp { font-family: inherit; }
 
   body {
     font-family: var(--font-body);
@@ -673,7 +678,7 @@
     border-radius: 0 var(--radius) var(--radius) 0;
   }
   .post-body code {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 0.86em;
     background: var(--bg-soft);
     padding: .15em .4em;

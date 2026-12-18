@@ -13,6 +13,11 @@ const GISCUS = {
 };
 ---
 <Base title={`${title} · Jian Yang`} description={title}>
+  <script is:inline>
+    if (window.frameElement && new URLSearchParams(location.search).has('reader')) {
+      document.documentElement.classList.add('reader');
+    }
+  </script>
   <div class="wrap">
     <a class="back-link" href={`${base}/`}>← 返回首页</a>
     <header class="post-header">
@@ -40,6 +45,14 @@ const GISCUS = {
   </div>
 </Base>
 
+<style is:global>
+.reader :is(.sky, .theme-toggle, .back-link, .post-type, footer) { display: none; }
+.reader .wrap { padding: clamp(20px, 6vw, 54px); max-width: 76ch; margin: auto; }
+.reader body { height: auto; min-height: 100%; overflow-wrap: anywhere; }
+.reader[data-theme='light'] body { background: #fffaf0; color: #292723; }
+.reader .post-body { font-size: 16px; line-height: 1.9; }
+.reader pre { overflow-x: auto; }
+</style>
 <style>
 .comments-section {
   margin-top: 4rem;
@@ -76,23 +89,39 @@ function loadGiscus() {
   s.setAttribute('data-emit-metadata', '0');
   s.setAttribute('data-input-position', 'top');
   s.setAttribute('data-theme', isLight ? 'light' : 'dark');
-  s.setAttribute('data-lang', 'zh-CN');
+  s.setAttribute('data-lang', document.documentElement.lang);
   s.setAttribute('data-loading', 'lazy');
   mount.appendChild(s);
 }
 
-function setGiscusTheme(theme) {
+function setGiscusConfig(config) {
   const iframe = document.querySelector('iframe.giscus-frame');
   if (!iframe) return;
   iframe.contentWindow.postMessage(
-    { giscus: { setConfig: { theme } } },
+    { giscus: { setConfig: config } },
     'https://giscus.app'
   );
 }
 
 document.addEventListener('themechange', (e) => {
-  setGiscusTheme(e.detail.theme === 'light' ? 'light' : 'dark');
+  setGiscusConfig({ theme: e.detail.theme === 'light' ? 'light' : 'dark' });
 });
+
+if (document.documentElement.classList.contains('reader')) {
+  function syncReader() {
+    const { lang, dataset } = parent.document.documentElement;
+    document.documentElement.lang = lang;
+    const heading = document.querySelector('.comments-title');
+    if (heading) heading.textContent = lang === 'en' ? '💬 Comments' : '💬 评论';
+    setGiscusConfig({ lang });
+    document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: dataset.theme } }));
+  }
+  syncReader();
+  document.addEventListener('readerchange', syncReader);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') parent.document.querySelector('.video-links button')?.click();
+  });
+}
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', loadGiscus);

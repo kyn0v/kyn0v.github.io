@@ -45,7 +45,7 @@ dock.addEventListener('pointerleave', event => {
   if (event.pointerType === 'mouse' && !isPinned()) showDock(false);
 });
 document.addEventListener('click', event => {
-  if (dock.inert || dock.contains(event.target) || toggle.contains(event.target) || event.target.closest('#languageToggle')) return;
+  if (event.defaultPrevented || dock.inert || dock.contains(event.target) || toggle.contains(event.target) || event.target.closest('#languageToggle')) return;
   if (!isPinned()) showDock(false);
 });
 document.addEventListener('keydown', event => {
@@ -53,34 +53,45 @@ document.addEventListener('keydown', event => {
 });
 
 const pod = document.querySelector('.pod');
+const glow = pod.querySelector('.pod-glow');
+function pulseScreen() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  glow.getAnimations().forEach(animation => animation.cancel());
+  glow.animate([
+    { transform: 'scale(.35)', opacity: 0 },
+    { transform: 'scale(.95)', opacity: .85, offset: .34 },
+    { transform: 'scale(2.1)', opacity: 0 },
+  ], { duration: 520, easing: 'ease-out' });
+}
 const list = pod.querySelector('.pod-list');
 const items = [...list.querySelectorAll('button')];
 const title = pod.querySelector('.pod-bar span');
 const panel = pod.querySelector('.pod-player');
 let player = panel.querySelector('iframe');
 const loading = panel.querySelector('.pod-loading');
-const retry = loading.querySelector('.retry');
+const retry = panel.querySelector('.retry');
 let loadTimeout;
-function loadFrame(id, play) {
+function loadFrame(item, play) {
+  const url = new URL(item.dataset.link);
+  const type = url.pathname === '/djradio' ? 4 : 0;
+  const id = url.searchParams.get('id');
   clearTimeout(loadTimeout);
   loading.hidden = false;
-  loading.querySelector('span').hidden = false;
   retry.hidden = true;
   const frame = player.cloneNode(false);
-  frame.dataset.playlist = id;
+  frame.dataset.source = item.dataset.link;
   // 90px controls, five 30px rows, 40px footer and 20px outer margin.
   const height = 280;
   frame.height = String(height + 20);
-  frame.onload = () => {
+  function stopIndicator() {
     if (frame !== player) return;
     clearTimeout(loadTimeout);
     loading.hidden = true;
-  };
-  loadTimeout = setTimeout(() => {
-    loading.querySelector('span').hidden = true;
     retry.hidden = false;
-  }, 10000);
-  frame.src = `https://music.163.com/outchain/player?type=0&id=${id}&auto=${play ? 1 : 0}&height=${height}`;
+  }
+  frame.onload = stopIndicator;
+  loadTimeout = setTimeout(stopIndicator, 5000);
+  frame.src = `https://music.163.com/outchain/player?type=${type}&id=${id}&auto=${play ? 1 : 0}&height=${height}`;
   player.replaceWith(frame);
   player = frame;
 }
@@ -88,12 +99,17 @@ const viewport = panel.querySelector('.pod-viewport');
 const trackToggle = panel.querySelector('.show-tracks');
 function showTracks(visible) {
   viewport.classList.toggle('tracks-visible', visible);
-  trackToggle.textContent = visible ? localize('返回播放', 'Now Playing') : localize('播放列表', 'Playlist');
+  const label = activeSource?.dataset.kind === 'podcast' ? localize('节目列表', 'Episodes') : localize('播放列表', 'Playlist');
+  trackToggle.textContent = visible ? localize('返回播放', 'Now Playing') : label;
 }
-trackToggle.onclick = () => showTracks(!viewport.classList.contains('tracks-visible'));
+trackToggle.onclick = () => {
+  showTracks(!viewport.classList.contains('tracks-visible'));
+  pulseScreen();
+};
 const wheel = pod.querySelector('.wheel');
 const external = wheel.querySelector('a');
 let selected = 0;
+let activeSource;
 const playlistButtons = wheel.querySelectorAll('.back, .forward, .confirm');
 function showPlayer(open) {
   list.hidden = open;
@@ -109,38 +125,50 @@ function browse(index) {
   item.tabIndex = 0;
   item.setAttribute('aria-current', 'true');
   external.href = item.dataset.link;
-  title.textContent = localize('歌单', 'Playlists');
   showPlayer(false);
+  updateLabels();
   item.scrollIntoView({ block: 'nearest' });
 }
 
 function updateLabels() {
   updatePin(pin.getAttribute('aria-pressed') === 'true');
-  title.textContent = panel.hidden ? localize('歌单', 'Playlists') : items[selected].textContent;
-  player.title = localize('网易云音乐：', 'NetEase Music: ') + title.textContent;
+  title.textContent = panel.hidden ? localize('我的歌单', 'My playlists') : (activeSource.querySelector('h2') ?? activeSource).textContent;
+  if (!panel.hidden) player.title = localize('网易云音乐：', 'NetEase Music: ') + title.textContent;
   showTracks(viewport.classList.contains('tracks-visible'));
 }
 updateLabels();
 document.addEventListener('home-language', updateLabels);
-retry.onclick = () => loadFrame(player.dataset.playlist, false);
+retry.onclick = () => loadFrame(activeSource, false);
 
-function openPlayer(play = false) {
-  const id = items[selected].dataset.id;
+function openPlayer(item, play = false) {
+  activeSource = item;
+  external.href = item.dataset.link;
   showTracks(false);
-  if (play || player.dataset.playlist !== id) loadFrame(id, play);
+  if (play || player.dataset.source !== item.dataset.link) loadFrame(item, play);
   showPlayer(true);
   updateLabels();
+  pulseScreen();
+}
+
+export function openPodcast(cover) {
+  showDock(true);
+  openPlayer(cover);
+  player.focus({ preventScroll: true });
 }
 
 items.forEach((item, i) => item.addEventListener('click', () => {
   browse(i);
-  openPlayer();
+  openPlayer(item);
   player.focus({ preventScroll: true });
 }));
-wheel.querySelector('.menu').onclick = () => browse(selected);
+wheel.querySelector('.menu').onclick = () => {
+  if (panel.hidden) return;
+  browse(selected);
+  pulseScreen();
+};
 wheel.querySelector('.back').onclick = () => browse(selected - 1);
 wheel.querySelector('.forward').onclick = () => browse(selected + 1);
-wheel.querySelector('.confirm').onclick = () => openPlayer(true);
+wheel.querySelector('.confirm').onclick = () => openPlayer(items[selected], true);
 pod.addEventListener('keydown', event => {
   if (list.hidden || event.altKey || event.ctrlKey || event.metaKey) return;
   const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
