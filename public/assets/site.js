@@ -13,14 +13,12 @@
   }
 
   // ---------- 防爬邮箱 ----------
-  const el = document.getElementById("email-link");
-  if (el) {
-    const addr = el.dataset.user + String.fromCharCode(64) + el.dataset.domain;
-    el.addEventListener("click", (e) => {
-      e.preventDefault();
-      window.location.href = "mailto:" + addr;
-    });
-  }
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-user][data-domain]');
+    if (!link) return;
+    event.preventDefault();
+    window.location.href = `mailto:${link.dataset.user}@${link.dataset.domain}`;
+  });
 
   // ---------- 流星（仅夜晚）----------
   const sky = document.getElementById("sky");

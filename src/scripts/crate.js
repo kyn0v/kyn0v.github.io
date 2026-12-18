@@ -72,30 +72,72 @@ const fold = [
 ];
 
 const archive = stage.querySelector('.archive');
-const timelineLink = document.querySelector('a[data-view="timeline"]');
+const viewLinks = [...document.querySelectorAll('.switch-view')];
+const resumeView = stage.querySelector('.resume-view');
+const resumeLink = viewLinks.find(link => link.dataset.view === 'resume');
+resumeView.addEventListener('click', event => {
+  if (event.target.closest('#printBtn')) window.print();
+});
+
+// Keep the résumé on its own noindex route until the reader asks for it.
+async function loadResume() {
+  const loading = resumeView.querySelector('[role="status"]');
+  const retry = resumeView.querySelector('button');
+  if (resumeView.querySelector('#resume') || !loading.hidden) return;
+  loading.hidden = false;
+  retry.hidden = true;
+  try {
+    const response = await fetch(resumeLink.href, { signal: AbortSignal.timeout(12000) });
+    if (!response.ok) throw new Error('Résumé unavailable');
+    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const resume = page.getElementById('resume');
+    if (!resume) throw new Error('Missing résumé');
+    resumeView.append(resume);
+  } catch {
+    retry.hidden = false;
+    retry.onclick = loadResume;
+  } finally {
+    loading.hidden = true;
+  }
+}
 let previewOrigin;
 let timelineScroll = 0;
 let screenOffset = 0;
 
 function switchView(view) {
-  if (document.body.dataset.view === view) return;
+  if (document.body.dataset.view === view && cinema.hidden) return;
   clearReadme();
   frame.replaceChildren();
   cinema.hidden = true;
   document.body.dataset.view = view;
+  updateNavigation();
   window.scrollTo(0, 0);
 }
-for (const link of document.querySelectorAll('.switch-view')) {
+function updateNavigation() {
+  const view = document.body.dataset.view;
+  for (const link of viewLinks) {
+    if (link.dataset.view === view) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  if (view === 'resume') loadResume();
+  updatePageTitle();
+}
+function updatePageTitle() {
+  document.title = document.body.dataset.view === 'resume' ? `${document.querySelector('.identity h1').textContent} · ${resumeLink.title}` : 'Jian’s Blog';
+}
+updateNavigation();
+document.addEventListener('home-language', updatePageTitle);
+for (const link of viewLinks) {
   link.onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (stage.inert) return;
-    history.pushState(null, '', link.href);
+    if (document.body.dataset.view !== link.dataset.view) history.pushState(null, '', link.href);
     switchView(link.dataset.view);
   };
 }
 window.addEventListener('popstate', () => {
-  const view = location.pathname.replace(/\/$/, '') === timelineLink.pathname.replace(/\/$/, '') ? 'timeline' : 'records';
+  const view = viewLinks.find(link => link.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, ''))?.dataset.view ?? 'records';
   if (stage.inert) stage.addEventListener('preview-ready', () => switchView(view), { once: true });
   else switchView(view);
 });
@@ -253,7 +295,7 @@ document.addEventListener('keydown', event => {
   }
   if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('.listening')) return;
   if (event.key === 'Escape') clearReadme();
-  if (document.body.dataset.view === 'timeline') return;
+  if (document.body.dataset.view !== 'records') return;
   if (event.key === 'Home') {
     event.preventDefault();
     flip(-current);

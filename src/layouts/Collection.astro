@@ -4,7 +4,7 @@ import ThemeHead from '../components/ThemeHead.astro';
 import { PROFILE } from '../data/profile.js';
 import { ENTRIES, TYPE_META } from '../data/entries.js';
 import SocialLinks from '../components/SocialLinks.astro';
-const { timeline = false } = Astro.props;
+const { view = 'records' } = Astro.props;
 import { videoEmbed } from '../data/video.js';
 import '../styles/paper.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -39,23 +39,28 @@ const number = n => String(n).padStart(2, '0');
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f6f4ee'/%3E%3Cpath d='M9 7h14v18H9z' fill='none' stroke='%23637258'/%3E%3Cpath d='M12 12h8m-8 4h6m-6 4h8' stroke='%23637258'/%3E%3C/svg%3E" />
     <meta name="description" content={`${PROFILE.name} 的个人博客，收录影像、播客、代码项目和文章。`} />
     <link rel="stylesheet" href={`${base}/assets/style.css`} />
-    <title>Jian’s Blog</title>
+    {view === 'resume' && <meta name="robots" content="noindex, nofollow" />}
+    <title>{view === 'resume' ? `${PROFILE.name} · 简历 / Resume` : 'Jian’s Blog'}</title>
   </head>
-  <body class="paper" data-view={timeline ? 'timeline' : 'records'}>
+  <body class="paper" data-view={view}>
     <div class="sky" id="sky" aria-hidden="true"><div class="stars"></div></div>
     <div class="paper-wrap">
       <header class="masthead">
-        <div class="identity">
+        <a class="identity switch-view" data-view="records" href={`${base}/`} aria-label="首页" data-label-en="Home" title="首页">
           <img src={`${base}/assets/avatar.jpg`} alt="" width="40" height="40" />
           <h1>{PROFILE.name.replace(/\s+/g, '')}</h1>
-        </div>
+        </a>
         <button id="languageToggle" type="button" lang="en" aria-label="Switch to English" title="Switch to English">EN</button>
         <button class="theme-toggle" id="themeToggle" data-label-en="Toggle day and night" aria-label="切换日夜模式" title="切换日夜模式">
           <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.1 22c-5.5 0-10-4.5-10-10S6.6 2 12.1 2c.3 0 .6 0 .9.05a.75.75 0 0 1 .36 1.32 7 7 0 0 0 7.31 11.66.75.75 0 0 1 .98.98A10 10 0 0 1 12.1 22z"/></svg>
           <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM11 1h2v3h-2V1zm0 19h2v3h-2v-3zM3.5 4.9l1.4-1.4 2.1 2.1-1.4 1.4L3.5 4.9zm13.5 13.5l1.4-1.4 2.1 2.1-1.4 1.4-2.1-2.1zM19.1 3.5l1.4 1.4-2.1 2.1-1.4-1.4 2.1-2.1zM5.6 17l1.4 1.4-2.1 2.1-1.4-1.4L5.6 17zM1 11h3v2H1v-2zm19 0h3v2h-3v-2z"/></svg>
         </button>
-        <a class="switch-view" data-view="timeline" href={`${base}/works/`} data-en="Timeline">时间线</a>
-        <a class="switch-view" data-view="records" href={`${base}/`} data-en="← Back">← 返回</a>
+        <a class="switch-view view-icon" data-view="timeline" href={`${base}/works/`} aria-label="时间线" title="时间线" data-label-en="Timeline">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4m10-4v4M3 10h18M7 14h2m3 0h2m-7 3h2"/></svg>
+        </a>
+        <a class="switch-view view-icon" data-view="resume" href={`${base}/resume/`} aria-label="简历" title="简历" data-label-en="Résumé">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8l5.5 5.6V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5ZM14 3v5h5M8 12h8m-8 4h6"/></svg>
+        </a>
       </header>
       <button class="pod-toggle" data-label-en="Music player" aria-controls="listening" aria-expanded="false" aria-label="随身听" title="随身听">♫</button>
       <aside class="listening" id="listening" data-label-en="Music player" inert aria-label="随身听">
@@ -96,17 +101,14 @@ const number = n => String(n).padStart(2, '0');
       </aside>
       <main>
         <section class="archive" aria-label="时间线" data-label-en="Timeline">
-          <div class="archive-tools">
-            <SocialLinks />
-            <a class="resume-link" href={`${base}/resume/`} data-en="Résumé ↗" target="_blank" rel="noopener noreferrer">简历 ↗</a>
-          </div>
+          <div class="archive-tools"><SocialLinks /></div>
           {Array.from(years, ([year, entries]) => (
             <section class="archive-year">
               <h2>{year}</h2>
               <ol>
                 {entries.map(work => (
                   <li>
-                    <time datetime={work.date} aria-describedby={work.dateSource === 'column' ? 'column-date' : undefined}>{work.date.slice(5).replace('-', '.')}{work.dateSource === 'column' && <sup>*</sup>}</time>
+                    <time datetime={work.date}>{work.date.slice(5).replace('-', '.')}</time>
                     <a class="archive-title" {...workLink(work)}>{work.title}</a>
                     <small data-en={TYPE_META[work.type].en}>{TYPE_META[work.type].zh}</small>
                     {work.type !== 'blog' && <a class="archive-source" href={work.link} target="_blank" rel="noopener noreferrer" aria-label={`打开原站：${work.title}`} data-label-en={`Open source: ${work.title}`}>↗</a>}
@@ -115,10 +117,12 @@ const number = n => String(n).padStart(2, '0');
               </ol>
             </section>
           ))}
-          {ENTRIES.some(entry => entry.dateSource === 'column') && (
-            <small id="column-date" data-en="* Column creation date, not the article publication date.">* 标注的是专栏创建日期，非文章发布日期。</small>
-          )}
         </section>
+        <div class="resume-view">
+          <span role="status" data-en="Loading résumé…" hidden>正在加载简历…</span>
+          <button type="button" data-en="Load failed. Retry" hidden>加载失败，点击重试</button>
+          <slot />
+        </div>
         <div class="crate">
           {works.map((work, index) => (
             <a class="sleeve" {...workLink(work)} data-label-en={`Open ${TYPE_META[work.type].en}: ${work.title}`} data-depth={index} inert={index !== 0} draggable="false" aria-label={`打开${TYPE_META[work.type].zh}：${work.title}`}>
