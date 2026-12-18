@@ -1,11 +1,24 @@
 // 非博客条目（代码 / 视频 / 音乐 / 播客的外部链接）
 // 博客（type: "blog"）由 src/content/posts/*.md 自动加入时间线，不在此列。
+export const bandMetronome = {
+  date: "2026-10-05", type: "code", pinned: true,
+  title: "手环节拍器 · Band Metronome",
+  desc: "基于 Vela JS 的小米手环 9 Pro 离线节拍器，支持 50–250 BPM、击拍测速、多种拍号及振动 / 闪烁提示。AstroBox 投稿已合并。",
+  link: "https://github.com/kyn0v/MiTronome",
+};
+
+export const tibNet = {
+  date: "2020-08-18", type: "code", pinned: true, title: "TIB-Net · 微型无人机检测网络",
+  desc: "论文配套代码，迭代式骨干网络。", link: "https://github.com/kyn0v/TIB-Net",
+};
+
 export const ENTRIES = [
   // —— 代码项目（来自 github.com/kyn0v 真实仓库，日期为仓库创建时间）——
-  { date: "2026-10-05", type: "code", pinned: true, title: "手环节拍器 · Band Metronome", desc: "基于 Vela JS 的小米手环 9 Pro 离线节拍器，支持 50–250 BPM、击拍测速、多种拍号及振动 / 闪烁提示。AstroBox 投稿已合并。", link: "https://github.com/kyn0v/astrobox-xiaomi-band-metronome" },
+  { date: "2026-10-31", type: "code", pinned: true, title: "Tele", desc: "A Harness for Musical Interaction", link: "https://github.com/kyn0v/Tele" },
+  bandMetronome,
   { date: "2026-06-19", type: "code", title: "ghost-among-us · 跨端多人游戏", desc: "基于 uni-app 的跨端多人游戏，client / server 全栈 TypeScript 实现。", link: "https://github.com/kyn0v/ghost-among-us" },
   { date: "2026-05-31", type: "code", pinned: true, title: "Binwak · 城市漫步 Bingo 打卡", desc: "CityWalk Bingo！", link: "https://github.com/kyn0v/Binwak" },
-  { date: "2020-08-18", type: "code", pinned: true, title: "TIB-Net · 微型无人机检测网络", desc: "论文配套代码，迭代式骨干网络。", link: "https://github.com/kyn0v/TIB-Net" },
+  tibNet,
   { date: "2020-10-03", type: "code", title: "json-parser · 手写 JSON 解析器", desc: "参照 miloyip 的教程，用 C++ 从零实现一个 JSON 解析器，理解递归下降。", link: "https://github.com/kyn0v/json-parser" },
   { date: "2019-01-20", type: "code", title: "HandsOnDeepLearning · 动手学深度学习", desc: "跟着《动手学深度学习》做的 Jupyter Notebook 实践笔记。", link: "https://github.com/kyn0v/HandsOnDeepLearning" },
   { date: "2017-06-28", type: "code", title: "OSDIY · 自制操作系统", desc: "读《30 天自制操作系统》，用 C 一步步实现一个简单 OS。", link: "https://github.com/kyn0v/OSDIY" },
@@ -46,14 +59,14 @@ export const ENTRIES = [
   { date: "2018-07-26", type: "column", title: "CV 学习之目标检测", desc: "目标检测方向的论文阅读笔记。", link: "https://www.zhihu.com/column/c_1022508397446475776" },
 ];
 
-const article = { zh: '文章', en: 'Article' };
+const article = { zh: '文章', en: 'Article', icon: 'M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6' };
 export const TYPE_META = {
-  code:    { zh: '项目', en: 'Project' },
-  video:   { zh: '影像', en: 'Film' },
+  code:    { zh: '项目', en: 'Project', icon: 'M7 7l-5 5 5 5 M17 7l5 5-5 5 M14 4l-4 16' },
+  video:   { zh: '影像', en: 'Film', icon: 'M2 5h20v14H2z M2 9h20 M2 15h20 M7 5v4m5-4v4m5-4v4 M7 15v4m5-4v4m5-4v4' },
   blog: article,
-  photo:   { zh: '摄影', en: 'Photo' },
-  music:   { zh: '歌单', en: 'Playlist' },
-  podcast: { zh: '播客', en: 'Podcast' },
-  column:  { zh: '专栏', en: 'Column' },
+  photo:   { zh: '摄影', en: 'Photo', icon: 'M2 7h5l2-3h6l2 3h5v13H2z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0' },
+  music:   { zh: '歌单', en: 'Playlist', icon: 'M9 17V6l11-3v11 M9 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M20 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0' },
+  podcast: { zh: '播客', en: 'Podcast', icon: 'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 10v1a7 7 0 0 0 14 0v-1 M12 18v4m-4 0h8' },
+  column:  { zh: '专栏', en: 'Column', icon: 'M3 4h15v14a2 2 0 0 0 4 0V8h-4 M3 4v14a2 2 0 0 0 2 2h15 M6 8h9 M6 12h3v4H6z M12 12h3m-3 4h3' },
   article,
 };

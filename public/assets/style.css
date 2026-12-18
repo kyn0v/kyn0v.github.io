@@ -1,10 +1,10 @@
   @font-face {
     font-family: 'Maple Mono'; src: url('./fonts/MapleMono.woff2') format('woff2');
-    font-weight: 300 700; font-display: swap;
+    font-weight: 300 700; font-display: optional;
   }
   @font-face {
     font-family: 'Maple Mono'; src: url('./fonts/MapleMono-Italic.woff2') format('woff2');
-    font-style: italic; font-weight: 300 700; font-display: swap;
+    font-style: italic; font-weight: 300 700; font-display: optional;
   }
   :root {
     /* ---- Cactus DARK palette (night / meteor) ---- */
@@ -160,10 +160,10 @@
     transform: rotate(20deg);
   }
   .theme-toggle svg { width: 20px; height: 20px; fill: currentColor; }
-  .theme-toggle .icon-sun  { display: none; }
-  .theme-toggle .icon-moon { display: block; }
-  [data-theme="light"] .theme-toggle .icon-sun  { display: block; }
-  [data-theme="light"] .theme-toggle .icon-moon { display: none; }
+  .theme-toggle .icon-sun  { display: block; }
+  .theme-toggle .icon-moon { display: none; }
+  [data-theme="light"] .theme-toggle .icon-sun  { display: none; }
+  [data-theme="light"] .theme-toggle .icon-moon { display: block; }
 
   /* ---- Back to top ---- */
   .to-top {

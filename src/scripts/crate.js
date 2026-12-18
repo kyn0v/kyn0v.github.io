@@ -79,26 +79,71 @@ resumeView.addEventListener('click', event => {
   if (event.target.closest('#printBtn')) window.print();
 });
 
-// Keep the résumé on its own noindex route until the reader asks for it.
-async function loadResume() {
-  const loading = resumeView.querySelector('[role="status"]');
-  const retry = resumeView.querySelector('button');
-  if (resumeView.querySelector('#resume') || !loading.hidden) return;
-  loading.hidden = false;
-  retry.hidden = true;
+async function showStars(badge) {
+  const repo = badge.previousElementSibling.pathname;
   try {
-    const response = await fetch(resumeLink.href, { signal: AbortSignal.timeout(12000) });
-    if (!response.ok) throw new Error('Résumé unavailable');
-    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-    const resume = page.getElementById('resume');
-    if (!resume) throw new Error('Missing résumé');
-    resumeView.append(resume);
+    const response = await fetch(`https://api.github.com/repos${repo}`, { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) return;
+    const { stargazers_count: count } = await response.json();
+    if (!Number.isInteger(count) || count < 0) return;
+    badge.textContent = `★ ${count.toLocaleString('en-US')}`;
+    badge.hidden = false;
   } catch {
-    retry.hidden = false;
-    retry.onclick = loadResume;
-  } finally {
-    loading.hidden = true;
+    // Leave unavailable counts out of the résumé.
   }
+}
+
+// Cache the detached content, not the résumé in the indexable homepage.
+let resumeRequest;
+async function fetchResume() {
+  const response = await fetch(resumeLink.href, { signal: AbortSignal.timeout(12000) });
+  if (!response.ok) throw new Error('Résumé unavailable');
+  const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+  const resume = page.getElementById('resume');
+  if (!resume) throw new Error('Missing résumé');
+  resume.remove();
+  return resume;
+}
+function preloadResume() {
+  resumeRequest ??= fetchResume().catch(() => {
+    resumeRequest = undefined;
+    return null;
+  });
+  return resumeRequest;
+}
+if (!resumeView.querySelector('#resume')) {
+  for (const event of ['pointerenter', 'focus', 'pointerdown']) {
+    resumeLink.addEventListener(event, preloadResume, { once: true });
+  }
+  function schedulePreload() {
+    if (navigator.connection?.saveData) return;
+    if ('requestIdleCallback' in window) window.requestIdleCallback(preloadResume);
+    else window.setTimeout(preloadResume, 800);
+  }
+  if (document.readyState === 'complete') schedulePreload();
+  else window.addEventListener('load', schedulePreload, { once: true });
+}
+
+const loading = resumeView.querySelector('[role="status"]');
+const retry = resumeView.querySelector('button');
+retry.onclick = loadResume;
+async function loadResume() {
+  if (resumeView.querySelector('#resume')) {
+    resumeView.querySelectorAll('.repo-stars[hidden]').forEach(showStars);
+    return;
+  }
+  retry.hidden = true;
+  const timer = setTimeout(() => { loading.hidden = false; }, 200);
+  const resume = await preloadResume();
+  clearTimeout(timer);
+  loading.hidden = true;
+  if (document.body.dataset.view !== 'resume' || resumeView.querySelector('#resume')) return;
+  if (!resume) {
+    retry.hidden = false;
+    return;
+  }
+  resumeView.append(resume);
+  resume.querySelectorAll('.repo-stars').forEach(showStars);
 }
 let previewOrigin;
 let timelineScroll = 0;
@@ -116,7 +161,7 @@ function switchView(view) {
 function updateNavigation() {
   const view = document.body.dataset.view;
   for (const link of viewLinks) {
-    if (link.dataset.view === view) link.setAttribute('aria-current', 'page');
+    if (link.classList.contains('view-icon') && link.dataset.view === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   if (view === 'resume') loadResume();

@@ -50,17 +50,22 @@ const number = n => String(n).padStart(2, '0');
           <img src={`${base}/assets/avatar.jpg`} alt="" width="40" height="40" />
           <h1>{PROFILE.name.replace(/\s+/g, '')}</h1>
         </a>
+        <nav class="view-tabs" aria-label="内容导航" data-label-en="Navigation">
+          <a class="switch-view view-icon" data-view="records" href={`${base}/`} aria-current={view === 'records' ? 'page' : undefined} aria-label="作品集首页" title="作品集首页" data-label-en="Home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9"/></svg>
+          </a>
+          <a class="switch-view view-icon" data-view="timeline" href={`${base}/works/`} aria-current={view === 'timeline' ? 'page' : undefined} aria-label="时间线" title="时间线" data-label-en="Timeline">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4m10-4v4M3 10h18M7 14h2m3 0h2m-7 3h2"/></svg>
+          </a>
+          <a class="switch-view view-icon" data-view="resume" href={`${base}/resume/`} aria-current={view === 'resume' ? 'page' : undefined} aria-label="简历" title="简历" data-label-en="Résumé">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8l5.5 5.6V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5ZM14 3v5h5M8 12h8m-8 4h6"/></svg>
+          </a>
+        </nav>
         <button id="languageToggle" type="button" lang="en" aria-label="Switch to English" title="Switch to English">EN</button>
-        <button class="theme-toggle" id="themeToggle" data-label-en="Toggle day and night" aria-label="切换日夜模式" title="切换日夜模式">
+        <button class="theme-toggle" id="themeToggle" aria-label="切换日夜模式" title="切换日夜模式">
           <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.1 22c-5.5 0-10-4.5-10-10S6.6 2 12.1 2c.3 0 .6 0 .9.05a.75.75 0 0 1 .36 1.32 7 7 0 0 0 7.31 11.66.75.75 0 0 1 .98.98A10 10 0 0 1 12.1 22z"/></svg>
           <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM11 1h2v3h-2V1zm0 19h2v3h-2v-3zM3.5 4.9l1.4-1.4 2.1 2.1-1.4 1.4L3.5 4.9zm13.5 13.5l1.4-1.4 2.1 2.1-1.4 1.4-2.1-2.1zM19.1 3.5l1.4 1.4-2.1 2.1-1.4-1.4 2.1-2.1zM5.6 17l1.4 1.4-2.1 2.1-1.4-1.4L5.6 17zM1 11h3v2H1v-2zm19 0h3v2h-3v-2z"/></svg>
         </button>
-        <a class="switch-view view-icon" data-view="timeline" href={`${base}/works/`} aria-label="时间线" title="时间线" data-label-en="Timeline">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4m10-4v4M3 10h18M7 14h2m3 0h2m-7 3h2"/></svg>
-        </a>
-        <a class="switch-view view-icon" data-view="resume" href={`${base}/resume/`} aria-label="简历" title="简历" data-label-en="Résumé">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8l5.5 5.6V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5ZM14 3v5h5M8 12h8m-8 4h6"/></svg>
-        </a>
       </header>
       <button class="pod-toggle" data-label-en="Music player" aria-controls="listening" aria-expanded="false" aria-label="随身听" title="随身听">♫</button>
       <aside class="listening" id="listening" data-label-en="Music player" inert aria-label="随身听">
@@ -108,9 +113,11 @@ const number = n => String(n).padStart(2, '0');
               <ol>
                 {entries.map(work => (
                   <li>
+                    <span class="archive-icon" role="img" aria-label={TYPE_META[work.type].zh} title={TYPE_META[work.type].zh} data-label-en={TYPE_META[work.type].en}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={TYPE_META[work.type].icon} /></svg>
+                    </span>
                     <time datetime={work.date}>{work.date.slice(5).replace('-', '.')}</time>
                     <a class="archive-title" {...workLink(work)}>{work.title}</a>
-                    <small data-en={TYPE_META[work.type].en}>{TYPE_META[work.type].zh}</small>
                     {work.type !== 'blog' && <a class="archive-source" href={work.link} target="_blank" rel="noopener noreferrer" aria-label={`打开原站：${work.title}`} data-label-en={`Open source: ${work.title}`}>↗</a>}
                   </li>
                 ))}
@@ -203,6 +210,7 @@ const number = n => String(n).padStart(2, '0');
     <script is:inline src={`${base}/assets/site.js`}></script>
     <script>
       import '../scripts/crate.js';
+      import '../scripts/timeline-signal.js';
     </script>
   </body>
 </html>

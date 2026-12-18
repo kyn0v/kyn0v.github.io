@@ -4,9 +4,19 @@
   const root = document.documentElement;
   const btn = document.getElementById("themeToggle");
   if (btn) {
+    const nextTheme = () => root.dataset.theme === 'light' ? 'dark' : 'light';
+    function updateThemeLabel() {
+      const dark = nextTheme() === 'dark';
+      btn.title = root.lang === 'en'
+        ? (dark ? 'Switch to dark mode' : 'Switch to light mode')
+        : (dark ? '切换到夜间模式' : '切换到日间模式');
+      btn.setAttribute('aria-label', btn.title);
+    }
+    updateThemeLabel();
+    document.addEventListener('themechange', updateThemeLabel);
+    document.addEventListener('home-language', updateThemeLabel);
     btn.addEventListener("click", () => {
-      const isLight = root.getAttribute("data-theme") === "light";
-      const theme = isLight ? "dark" : "light";
+      const theme = nextTheme();
       try { localStorage.setItem("theme", theme); } catch {}
       document.dispatchEvent(new CustomEvent("themechange", { detail: { theme } }));
     });
