@@ -14,10 +14,10 @@ export const tibNet = {
 
 export const ENTRIES = [
   // —— 代码项目（来自 github.com/kyn0v 真实仓库，日期为仓库创建时间）——
-  { date: "2026-10-31", type: "code", pinned: true, title: "Tele", desc: "A Harness for Musical Interaction", link: "https://github.com/kyn0v/Tele" },
+  { date: "2026-10-31", type: "code", title: "Tele", desc: "A Harness for Musical Interaction", link: "https://github.com/kyn0v/Tele" },
   bandMetronome,
   { date: "2026-06-19", type: "code", title: "ghost-among-us · 跨端多人游戏", desc: "基于 uni-app 的跨端多人游戏，client / server 全栈 TypeScript 实现。", link: "https://github.com/kyn0v/ghost-among-us" },
-  { date: "2026-05-31", type: "code", pinned: true, title: "Binwak · 城市漫步 Bingo 打卡", desc: "CityWalk Bingo！", link: "https://github.com/kyn0v/Binwak" },
+  { date: "2026-05-31", type: "code", title: "Binwak · 城市漫步 Bingo 打卡", desc: "CityWalk Bingo！", link: "https://github.com/kyn0v/Binwak" },
   tibNet,
   { date: "2020-10-03", type: "code", title: "json-parser · 手写 JSON 解析器", desc: "参照 miloyip 的教程，用 C++ 从零实现一个 JSON 解析器，理解递归下降。", link: "https://github.com/kyn0v/json-parser" },
   { date: "2019-01-20", type: "code", title: "HandsOnDeepLearning · 动手学深度学习", desc: "跟着《动手学深度学习》做的 Jupyter Notebook 实践笔记。", link: "https://github.com/kyn0v/HandsOnDeepLearning" },
@@ -27,13 +27,13 @@ export const ENTRIES = [
   // —— 视频：B 站投稿（space.bilibili.com/12334638，多为吉他/音乐 cover）——
   { date: "2026-01-07", type: "video", title: "Sins Of The Father (尾奏 Cover)", link: "https://www.bilibili.com/video/BV1pvimBhEbH" },
   { date: "2025-04-20", type: "video", title: "好不容易 (Cover)", link: "https://www.bilibili.com/video/BV1jP58zAE3w" },
-  { date: "2024-07-29", type: "video", pinned: true, featured: true, cover: "summer", title: "快乐の夏天", desc: "石台夏日", link: "https://www.bilibili.com/video/BV1HYvPe8EjD" },
+  { date: "2024-07-29", type: "video", pinned: true, cover: "summer", title: "快乐の夏天", desc: "石台夏日", link: "https://www.bilibili.com/video/BV1HYvPe8EjD" },
   { date: "2024-07-07", type: "video", title: "搬家 (Cover) · 补票", link: "https://www.bilibili.com/video/BV1AFhQe9EDN" },
   { date: "2024-02-10", type: "video", pinned: true, title: "我们的冷耍黄金转场", desc: "酷玩曼谷演出", link: "https://www.bilibili.com/video/BV1hB421z72Z" },
-  { date: "2022-12-24", type: "video", title: "Bubble Gum (Cover)", link: "https://www.bilibili.com/video/BV14M41117Cd" },
+  { date: "2022-12-24", type: "video", pinned: true, title: "Bubble Gum (Cover)", link: "https://www.bilibili.com/video/BV14M41117Cd" },
   { date: "2022-10-16", type: "video", title: "采石 · 万青 (Cover)", link: "https://www.bilibili.com/video/BV1Ht4y1F7mJ" },
   { date: "2022-10-07", type: "video", title: "Autumn Leaves · Eric Clapton (尾奏 Cover)", link: "https://www.bilibili.com/video/BV1z8411x7DG" },
-  { date: "2022-09-18", type: "video", title: "狂人皮埃罗插曲 (Cover)", link: "https://www.bilibili.com/video/BV1Sd4y1u75r" },
+  { date: "2022-09-18", type: "video", pinned: true, title: "狂人皮埃罗插曲 (Cover)", link: "https://www.bilibili.com/video/BV1Sd4y1u75r" },
   { date: "2022-08-27", type: "video", title: "No Surprises · Radiohead (Cover) · On-Call Song", link: "https://www.bilibili.com/video/BV1aT411F7ji" },
 
   // —— 播客：小宇宙《家庭自制》——
@@ -54,7 +54,7 @@ export const ENTRIES = [
   { date: "2016-01-17", type: "music", title: "电影配乐", desc: "配乐承载着电影的气息", link: "https://music.163.com/playlist?id=155449195" },
   { date: "2015-03-09", type: "music", favorite: true, title: "我喜欢的音乐", desc: "", link: "https://music.163.com/playlist?id=57196439" },
   // —— 知乎专栏和文章 ——
-  { date: "2026-06-28", dateSource: "column", type: "article", title: "Learn Harness Engineering", desc: "近期对 AI Harness 的思考。", link: "https://zhuanlan.zhihu.com/p/2054713821470646532" },
+  { date: "2026-06-28", dateSource: "column", type: "article", pinned: true, title: "Learn Harness Engineering", desc: "近期对 AI Harness 的思考。", link: "https://zhuanlan.zhihu.com/p/2054713821470646532" },
   { date: "2020-08-12", dateSource: "column", type: "article", title: "「Intervals」Introduction", desc: "介绍音程。", link: "https://zhuanlan.zhihu.com/p/390464072" },
   { date: "2018-07-26", type: "column", title: "CV 学习之目标检测", desc: "目标检测方向的论文阅读笔记。", link: "https://www.zhihu.com/column/c_1022508397446475776" },
 ];

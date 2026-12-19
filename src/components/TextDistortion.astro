@@ -1,0 +1,27 @@
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none">
+  <defs>
+    <filter id="paper-ink" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="1" seed="5" result="grain" />
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.4" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="crt-smudge" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.01" numOctaves="1" seed="5" result="drift" />
+      <feDisplacementMap in="SourceGraphic" in2="drift" scale="3.4" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </defs>
+</svg>
+
+<style is:inline>
+  @media screen and (forced-colors: none) {
+    :root { --text-effect: url(#crt-smudge); }
+    :root[data-theme='light'] { --text-effect: url(#paper-ink); }
+    :is(.identity h1, .sleeve h2, .peek-title, .record-quote .quote-text,
+        .archive-year h2 span, .archive-title .title-text, .archive-year time,
+        .preview-heading h2, .preview-heading p, .post-header h1,
+        .resume-role, .resume-h .l, .ri-role .l, .ri-org, .ri-period, .skill-label,
+        .resume-summary, .ri-desc, .ri-bullets li, .project-metrics dt, .project-metrics dd,
+        :is(.printout article, .post-body) :is(h1,h2,h3,h4,h5,h6,p,li:not(:has(p,li)))):not(:has(img,svg,code,pre,video,iframe,button,canvas)) {
+      filter: var(--text-effect);
+    }
+  }
+</style>

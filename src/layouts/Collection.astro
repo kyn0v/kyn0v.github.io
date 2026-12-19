@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import ThemeHead from '../components/ThemeHead.astro';
+import TextDistortion from '../components/TextDistortion.astro';
 import { PROFILE } from '../data/profile.js';
 import { ENTRIES, TYPE_META } from '../data/entries.js';
 import SocialLinks from '../components/SocialLinks.astro';
@@ -13,13 +14,18 @@ const viewNames = {
 import { videoEmbed } from '../data/video.js';
 import '../styles/paper.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const posts = (await getCollection('posts')).sort((a, b) => b.data.date.localeCompare(a.data.date));
+const posts = await getCollection('posts');
 const playlists = ENTRIES.filter(entry => entry.type === 'music')
   .sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite));
 const articles = posts.map(p => ({ ...p.data, type: 'blog', link: `${base}/posts/${p.slug}/` }));
-const works = [...ENTRIES.filter(e => e.pinned).sort((a,b) => Number(!!b.featured) - Number(!!a.featured)), ...articles];
+const timeline = [...ENTRIES, ...articles].sort((a, b) => b.date.localeCompare(a.date));
+const covers = import.meta.glob('../assets/covers/*.webp', { eager: true, import: 'default' });
+const works = timeline.filter(work => work.pinned).map(work => {
+  const key = new URL(work.link, Astro.site).pathname.split('/').filter(Boolean).at(-1);
+  return { ...work, artwork: covers[`../assets/covers/${key}.webp`] };
+});
 const years = new Map();
-for (const work of [...ENTRIES, ...articles].sort((a, b) => b.date.localeCompare(a.date))) {
+for (const work of timeline) {
   const year = work.date.slice(0, 4);
   if (!years.has(year)) years.set(year, []);
   years.get(year).push(work);
@@ -46,6 +52,7 @@ const number = n => String(n).padStart(2, '0');
     <title data-prefix={PROFILE.titlePrefix} data-views={JSON.stringify(viewNames)}>{PROFILE.titlePrefix} {viewNames[view]}</title>
   </head>
   <body class="paper" data-view={view}>
+    <TextDistortion />
     <div class="sky" id="sky" aria-hidden="true"><div class="stars"></div></div>
     <div class="paper-wrap">
       <header class="masthead">
@@ -121,7 +128,7 @@ const number = n => String(n).padStart(2, '0');
           <div class="archive-tools"><SocialLinks /></div>
           {Array.from(years, ([year, entries]) => (
             <section class="archive-year">
-              <h2>{year}</h2>
+              <h2><span>{year}</span></h2>
               <ol>
                 {entries.map(work => (
                   <li>
@@ -130,7 +137,7 @@ const number = n => String(n).padStart(2, '0');
                     </span>
                     <a class="archive-title" {...workLink(work)}>
                       <time datetime={work.date}>{work.date.slice(5).replace('-', '.')}</time>
-                      <span class="archive-name">{work.title}</span>
+                      <span class="archive-name"><span class="title-text">{work.title}</span></span>
                     </a>
                     {work.type !== 'blog' && <a class="archive-source" href={work.link} target="_blank" rel="noopener noreferrer" aria-label={`打开原站：${work.title}`} data-label-en={`Open source: ${work.title}`}>↗</a>}
                   </li>
@@ -164,10 +171,17 @@ const number = n => String(n).padStart(2, '0');
               ) : <div class={`print ${work.type}`} aria-hidden="true"></div>}
               <h2>{work.title}</h2>
               <small data-en={`${TYPE_META[work.type].en}　↗`}>{TYPE_META[work.type].zh}　↗</small>
-              <span class="glass-play" aria-hidden="true"></span>
+              <span class="glass-preview" aria-hidden="true">
+                {work.artwork && <img src={work.artwork.src} alt="" width={work.artwork.width} height={work.artwork.height} draggable="false" />}
+                <span class="glass-action">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+                    {work.type === 'video' ? <path fill="currentColor" stroke="none" d="M6 3v18l15-9z" /> : <path d={TYPE_META[work.type].icon} />}
+                  </svg>
+                </span>
+              </span>
             </a>
           ))}
-          {[1, 2, 3].map(depth => <button class="sleeve-edge" data-peek={depth} aria-label={`切换到${works[depth].title}`}></button>)}
+          {works.slice(1, 4).map((work, i) => <button class="sleeve-edge" data-peek={i + 1} aria-label={`切换到${work.title}`}></button>)}
         </div>
         <div class="readme-notice" role="status">
             <span class="printing" data-en="Loading README…" hidden>正在读取 README…</span>
@@ -193,7 +207,7 @@ const number = n => String(n).padStart(2, '0');
         </nav>
         {PROFILE.slogan && (
           <p class="record-quote" lang="zh-CN">
-            {PROFILE.sloganSource ? <a href={PROFILE.sloganSource} target="_blank" rel="noopener noreferrer">{PROFILE.slogan}</a> : PROFILE.slogan}
+            {PROFILE.sloganSource ? <a href={PROFILE.sloganSource} target="_blank" rel="noopener noreferrer"><span class="quote-text">{PROFILE.slogan}</span></a> : PROFILE.slogan}
           </p>
         )}
         <section class="cinema" hidden aria-labelledby="video-title" tabindex="-1">
