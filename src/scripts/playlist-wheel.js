@@ -174,7 +174,12 @@ function loadFrame(item, play) {
   loadTimeout = setTimeout(stopIndicator, 5000);
   player.replaceWith(frame);
   player = frame;
-  frame.src = `https://music.163.com/outchain/player?type=${type}&id=${id}&auto=${play ? 1 : 0}&height=${height}`;
+  // NetEase redirects mobile UAs from /outchain/player to plain http://.../m/outchain/player,
+  // which HTTPS browsers block as mixed content inside an iframe (and vice versa for desktop UAs on /m/).
+  const endpoint = /Android|iPhone|iPad|iPod|Windows Phone|HarmonyOS|Mobile/i.test(navigator.userAgent || '')
+    ? 'https://music.163.com/m/outchain/player'
+    : 'https://music.163.com/outchain/player';
+  frame.src = `${endpoint}?type=${type}&id=${id}&auto=${play ? 1 : 0}&height=${height}`;
 }
 const viewport = panel.querySelector('.pod-viewport');
 const trackToggle = panel.querySelector('.show-tracks');
