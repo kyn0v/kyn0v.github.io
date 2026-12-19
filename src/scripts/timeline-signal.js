@@ -1,11 +1,26 @@
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const canvas = document.createElement('canvas');
+canvas.className = 'signal-wave';
 canvas.setAttribute('aria-hidden', 'true');
 const ctx = canvas.getContext('2d');
 let frame;
 let selected;
 
-const containerOf = link => link.closest('li') ?? link;
+const SIGNAL_SELECTOR = [
+  '.archive-title',
+  '.record-quote a',
+  '.video-links a',
+  '.print-error a',
+  '.printout article a',
+  '.post-body a',
+  '.resume .project-link',
+  '.resume .ri-desc a',
+  '.resume .ri-desc-inline a',
+  'footer a',
+].join(', ');
+
+const signalLink = target => (target instanceof Element ? target.closest(SIGNAL_SELECTOR) : null);
+const containerOf = link => (link.classList.contains('archive-title') ? link.closest('li') : null) ?? link;
 const hostOf = link => link.querySelector('.archive-name') ?? link;
 
 function stop() {
@@ -39,11 +54,12 @@ function pulse(link) {
   if (reducedMotion.matches || !ctx) return settle();
   hostOf(link).append(canvas);
   const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return settle();
   const ratio = window.devicePixelRatio || 1;
   canvas.width = Math.ceil(width * ratio);
   canvas.height = Math.ceil(height * ratio);
   ctx.scale(ratio, ratio);
-  ctx.strokeStyle = getComputedStyle(link).getPropertyValue('--signal').trim();
+  ctx.strokeStyle = getComputedStyle(link).getPropertyValue('--signal').trim() || getComputedStyle(link).color;
   ctx.lineWidth = 1.25;
   ctx.lineJoin = 'round';
   const cycles = Math.max(2, width / 24);
@@ -69,25 +85,32 @@ function pulse(link) {
   frame = requestAnimationFrame(draw);
 }
 
-for (const link of document.querySelectorAll('.archive-title, .record-quote a')) {
-  const container = containerOf(link);
-  link.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse') pulse(link);
-  });
-  container.addEventListener('pointerleave', event => {
-    if (event.pointerType === 'mouse' && selected === link && !link.matches(':focus-visible')) stop();
-  });
-  link.addEventListener('focus', () => {
-    if (link.matches(':focus-visible')) pulse(link);
-  });
-  link.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    if (link.classList.contains('signal-ready')) return;
-    event.preventDefault();
-    pulse(link);
-    if (event.detail === 0 && canvas.isConnected) settle();
-  });
-}
+document.addEventListener('pointerover', event => {
+  if (event.pointerType !== 'mouse') return;
+  const link = signalLink(event.target);
+  if (link && link !== selected) pulse(link);
+});
+
+document.addEventListener('pointerout', event => {
+  if (event.pointerType !== 'mouse' || !selected) return;
+  const container = containerOf(selected);
+  if (!container.contains(event.relatedTarget) && !selected.matches(':focus-visible')) stop();
+});
+
+document.addEventListener('focusin', event => {
+  const link = signalLink(event.target);
+  if (link?.matches(':focus-visible')) pulse(link);
+});
+
+document.addEventListener('click', event => {
+  const link = signalLink(event.target);
+  if (!link) return;
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (link.classList.contains('signal-ready')) return;
+  event.preventDefault();
+  pulse(link);
+  if (event.detail === 0 && canvas.isConnected) settle();
+});
 
 document.addEventListener('pointerdown', event => {
   if (selected && !containerOf(selected).contains(event.target)) stop();

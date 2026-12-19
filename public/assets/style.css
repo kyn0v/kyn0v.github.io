@@ -17,6 +17,7 @@
     --text-dim: #a9a7a7;
     --link: #d480aa;       /* cactus pink */
     --accent: #2bbc8a;     /* cactus green */
+    --signal: #ff7660;
     --quote: #ccffb6;
     --radius: 8px;
 
@@ -45,6 +46,7 @@
     --text-dim: #5f5743;
     --link: #c2356a;       /* 加深的玫红 */
     --accent: #1a8f66;     /* 加深的墨绿，纸上更清晰 */
+    --signal: #ba321b;
     --quote: #ab2251;
 
     --c-code:  #6f42c1;
@@ -77,6 +79,30 @@
   }
 
   a { color: inherit; text-decoration: none; }
+
+  :is(.post-body a, .printout article a, .video-links a, .print-error a, .resume .project-link, .resume .ri-desc a, .resume .ri-desc-inline a, footer a) {
+    position: relative;
+    touch-action: manipulation;
+  }
+  :is(.post-body a, .printout article a, .video-links a, .print-error a, .resume .project-link, .resume .ri-desc a, .resume .ri-desc-inline a, footer a):is(.signal-active, .signal-ready) {
+    text-decoration: none;
+  }
+  :is(.post-body a, .printout article a, .video-links a, .print-error a, .resume .project-link, .resume .ri-desc a, .resume .ri-desc-inline a, footer a) canvas.signal-wave {
+    position: absolute;
+    pointer-events: none;
+    left: 0;
+    bottom: -4px;
+    width: 100%;
+    height: 12px;
+  }
+  :is(.post-body a, .printout article a, .video-links a, .print-error a, .resume .project-link, .resume .ri-desc a, .resume .ri-desc-inline a, footer a).signal-ready::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -2px;
+    height: 1px;
+    background: var(--signal);
+    pointer-events: none;
+  }
 
   /* ===========================================================
      Animated star background (recreated from kyn0v.github.io)

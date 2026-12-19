@@ -247,7 +247,7 @@ body:not([data-view='records']) main { padding-top: 18px; }
     .resume-view .skill-items { max-width: 100%; }
   }
   .resume-view .ri-role a { text-decoration: none; }
-  .resume-view .project-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .resume-view .project-link:hover:not(.signal-active):not(.signal-ready) { text-decoration: underline; text-underline-offset: 4px; }
   .resume-view .paper-link:hover { color: #c43c27; }
 }
 @media print {
@@ -327,7 +327,23 @@ main:has(.cinema:not([hidden])) :is(.crate, .flip, .record-quote) { display: non
 }
 .video-links { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; font-size: 14px; }
 .video-links > * { padding-block: 10px; }
-.video-links :hover { text-decoration: underline; text-underline-offset: 4px; }
+.video-links button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.video-links a canvas.signal-wave { bottom: 2px; }
+.video-links a.signal-ready::after { bottom: 4px; }
+@media (max-width: 719px) {
+  .paper-wrap {
+    min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+  }
+  body.paper[data-view='records'] main:not(:has(.cinema:not([hidden]))),
+  .paper main:has(.cinema[data-kind='video']:not([hidden])) {
+    flex: 1;
+    align-content: center;
+    padding-top: 24px;
+    padding-bottom: clamp(48px, 10svh, 96px);
+  }
+}
 @media (min-width: 720px) {
   body:not([data-view='records']) .listening:not([inert]) ~ main, .listening:not([inert]) ~ main:has(.cinema:not([hidden])) { padding-right: max(0px, calc(320px - (100vw - 100%) / 2)); }
 }
@@ -344,6 +360,7 @@ main:has(.cinema:not([hidden])) :is(.crate, .flip, .record-quote) { display: non
   box-shadow: 0 2px 4px #0002;
 }
 .printout {
+  --signal: #ba321b;
   position: relative; width: 89%; margin: -1px auto 0; padding: 0 var(--margin) 0 calc(var(--margin) * 1.55);
   height: clamp(230px, 55svh, 640px); overflow: auto; scrollbar-width: thin; overflow-wrap: anywhere;
   background-color: #fff7e4;
