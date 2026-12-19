@@ -25,3 +25,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     document.addEventListener('themechange', event => apply(event.detail.theme));
   })();
 </script>
+<link rel="stylesheet" href={`${base}/assets/style.css`} />
+<script is:inline>
+  (() => {
+    if (!document.fonts?.load) return;
+    const root = document.documentElement;
+    root.classList.add('font-pending');
+    const reveal = () => root.classList.remove('font-pending');
+    const timeout = setTimeout(reveal, 600);
+    document.fonts.load('400 16px "Maple Mono"', 'JianYang').then(reveal, reveal)
+      .finally(() => clearTimeout(timeout));
+  })();
+</script>

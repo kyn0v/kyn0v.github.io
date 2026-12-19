@@ -42,7 +42,6 @@ const number = n => String(n).padStart(2, '0');
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <ThemeHead light="#e8eae9" dark="#070a10" />
     <meta name="description" content={`${PROFILE.name} 的个人博客，收录影像、播客、代码项目和文章。`} />
-    <link rel="stylesheet" href={`${base}/assets/style.css`} />
     {view === 'resume' && <meta name="robots" content="noindex, nofollow" />}
     <title data-prefix={PROFILE.titlePrefix} data-views={JSON.stringify(viewNames)}>{PROFILE.titlePrefix} {viewNames[view]}</title>
   </head>
@@ -51,7 +50,13 @@ const number = n => String(n).padStart(2, '0');
     <div class="paper-wrap">
       <header class="masthead">
         <a class="identity switch-view" data-view="records" href={`${base}/`} aria-label="首页" data-label-en="Home" title="首页">
-          <img src={`${base}/assets/avatar.jpg`} alt="" width="40" height="40" />
+          <span class="pat-avatar">
+            <img src={`${base}/assets/avatar.jpg`} alt="" width="40" height="40" />
+            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M-2 16Q-1 9 5 4 M35 4Q41 9 42 16" />
+              <path d="M-6 14Q-5 6 2 0 M38 0Q45 6 46 14" />
+            </svg>
+          </span>
           <h1>{PROFILE.name.replace(/\s+/g, '')}</h1>
         </a>
         <nav class="view-tabs" aria-label="内容导航" data-label-en="Navigation">

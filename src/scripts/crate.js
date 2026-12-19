@@ -170,10 +170,43 @@ function updateNavigation() {
 const { prefix, views } = document.querySelector('title').dataset;
 const viewNames = JSON.parse(views);
 updateNavigation();
+const identity = document.querySelector('.identity');
+function patIdentity() {
+  if (reduced.matches) return;
+  const avatar = identity.querySelector('img');
+  const name = identity.querySelector('h1');
+  const ripples = identity.querySelectorAll('.pat-avatar path');
+  for (const element of [avatar, name, ...ripples]) {
+    element.getAnimations().forEach(animation => animation.cancel());
+  }
+  avatar.animate([
+    { transform: 'none' },
+    { transform: 'scale(.9) rotate(-8deg)' },
+    { transform: 'scale(1.08) rotate(12deg)' },
+    { transform: 'rotate(-9deg)' },
+    { transform: 'rotate(5deg)' },
+    { transform: 'rotate(-2deg)' },
+    { transform: 'none' },
+  ], { duration: 480 });
+  ripples.forEach((line, index) => {
+    line.animate([
+      { transform: 'scale(.94)', opacity: 0 },
+      { transform: 'scale(1.02)', opacity: .9, offset: .28 },
+      { transform: 'scale(1.12)', opacity: 0 },
+    ], { delay: 65 + index * 65, duration: 340, easing: 'ease-out' });
+  });
+  name.animate([
+    { transform: 'none' },
+    { transform: 'translateY(-3px)' },
+    { transform: 'translateY(1px)' },
+    { transform: 'none' },
+  ], { delay: 80, duration: 300, easing: 'ease-out' });
+}
 for (const link of viewLinks) {
   link.onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if (link === identity) patIdentity();
     if (stage.inert) return;
     if (document.body.dataset.view !== link.dataset.view) history.pushState(null, '', link.href);
     switchView(link.dataset.view);
