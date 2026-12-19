@@ -448,3 +448,4 @@ stage.addEventListener('click', event => {
   event.preventDefault();
   changeView(true, cover);
 });
+stage.dispatchEvent(new Event('collection-ready'));

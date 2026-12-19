@@ -435,7 +435,7 @@ main:has(.cinema:not([hidden])) :is(.crate, .flip, .record-quote) { display: non
 .printout pre, .printout table { display: block; overflow-x: auto; padding: .7em; background: #00000008; }
 .printout :is(td,th) { padding: 4px 8px; border: 1px solid #0002; }
 .readme-notice { position: fixed; inset: auto 0 max(18px, env(safe-area-inset-bottom)) 0; margin: auto; width: fit-content; z-index: 6; text-align: center; font-size: 13px; }
-.readme-notice :is(.printing, .print-error):not([hidden]) {
+.readme-notice :is(.printing, .print-error, .startup-notice):not([hidden]) {
   display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
   padding: 10px; color: #fff; background: #151515e8;
 }
