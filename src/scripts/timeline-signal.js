@@ -110,7 +110,7 @@ document.addEventListener('click', event => {
   event.preventDefault();
   pulse(link);
   if (event.detail === 0 && canvas.isConnected) settle();
-});
+}, true);
 
 document.addEventListener('pointerdown', event => {
   if (selected && !containerOf(selected).contains(event.target)) stop();
