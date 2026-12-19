@@ -1,11 +1,13 @@
 import { localize } from './home-language.js';
 
 const dock = document.querySelector('#listening');
+const backdrop = document.querySelector('.pod-backdrop');
 const toggle = document.querySelector('.pod-toggle');
 const pin = dock.querySelector('.pin');
 const wide = matchMedia('(min-width: 720px)');
 const pinKey = 'paper-player-pinned';
 const positionKey = 'paper-player-y';
+let hoverOpened = false;
 const edgeMargin = 12;
 let yRatio = (() => {
   const saved = Number(localStorage.getItem(positionKey));
@@ -33,18 +35,25 @@ function applyPosition(ratio) {
 function isPinned() {
   return wide.matches && pin.getAttribute('aria-pressed') === 'true';
 }
-function showDock(open) {
+function updateBackdrop() {
+  backdrop?.classList.toggle('is-open', !dock.inert && !isPinned() && (!wide.matches || !hoverOpened));
+}
+function showDock(open, { hover = false } = {}) {
+  hoverOpened = open ? hover : false;
   if (open && yRatio !== null) applyPosition(yRatio);
   dock.inert = !open;
   toggle.setAttribute('aria-expanded', String(open));
+  updateBackdrop();
 }
 function updatePin(value) {
   pin.setAttribute('aria-pressed', String(value));
   pin.title = value ? localize('取消固定', 'Unpin player') : localize('固定随身听', 'Pin player');
 }
 function setPinned(value) {
+  if (!value && wide.matches) hoverOpened = true;
   updatePin(value);
   localStorage.setItem(pinKey, String(value));
+  updateBackdrop();
 }
 function dismiss() {
   if (wide.matches) setPinned(false);
@@ -73,7 +82,7 @@ let dragStartTop = 0;
 toggle.addEventListener('pointerenter', event => {
   if (event.pointerType === 'mouse' && !dragging) {
     clearTimeout(hoverTimer);
-    hoverTimer = setTimeout(() => showDock(true), 220);
+    hoverTimer = setTimeout(() => showDock(true, { hover: true }), 220);
   }
 });
 toggle.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
@@ -122,6 +131,11 @@ toggle.onclick = () => {
   dock.querySelector('.pod-list:not([hidden]) [aria-current="true"], .pod-player:not([hidden]) iframe').focus({ preventScroll: true });
 };
 pin.onclick = () => setPinned(pin.getAttribute('aria-pressed') !== 'true');
+backdrop?.addEventListener('click', event => {
+  event.preventDefault();
+  event.stopPropagation();
+  showDock(false);
+});
 dock.addEventListener('pointerleave', event => {
   if (event.pointerType === 'mouse' && !isPinned()) showDock(false);
 });
