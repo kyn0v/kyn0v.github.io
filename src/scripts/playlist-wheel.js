@@ -5,11 +5,36 @@ const toggle = document.querySelector('.pod-toggle');
 const pin = dock.querySelector('.pin');
 const wide = matchMedia('(min-width: 720px)');
 const pinKey = 'paper-player-pinned';
+const positionKey = 'paper-player-y';
+const edgeMargin = 12;
+let yRatio = (() => {
+  const saved = Number(localStorage.getItem(positionKey));
+  return localStorage.getItem(positionKey) !== null && Number.isFinite(saved)
+    ? Math.min(1, Math.max(0, saved))
+    : null;
+})();
+
+function applyPosition(ratio) {
+  if (ratio === null) return;
+  const toggleHeight = toggle.offsetHeight || 58;
+  const range = Math.max(0, window.innerHeight - toggleHeight - edgeMargin * 2);
+  const toggleTop = edgeMargin + Math.min(1, Math.max(0, ratio)) * range;
+  toggle.style.top = `${toggleTop}px`;
+  toggle.style.transform = 'none';
+  const dockHeight = dock.getBoundingClientRect().height || dock.offsetHeight;
+  const centerY = toggleTop + toggleHeight / 2;
+  const maxDockTop = Math.max(0, window.innerHeight - dockHeight);
+  const dockTop = Math.min(maxDockTop, Math.max(0, centerY - dockHeight / 2));
+  dock.style.top = `${dockTop}px`;
+  dock.style.bottom = 'auto';
+  dock.style.marginBlock = '0';
+}
 
 function isPinned() {
   return wide.matches && pin.getAttribute('aria-pressed') === 'true';
 }
 function showDock(open) {
+  if (open && yRatio !== null) applyPosition(yRatio);
   dock.inert = !open;
   toggle.setAttribute('aria-expanded', String(open));
 }
@@ -30,13 +55,69 @@ function restoreDock() {
   const pinned = localStorage.getItem(pinKey) === 'true';
   updatePin(pinned);
   showDock(wide.matches && pinned);
+  if (yRatio !== null) applyPosition(yRatio);
 }
 restoreDock();
 wide.addEventListener('change', restoreDock);
-toggle.addEventListener('pointerenter', event => {
-  if (event.pointerType === 'mouse') showDock(true);
+window.addEventListener('resize', () => {
+  if (yRatio !== null) applyPosition(yRatio);
 });
+
+let hoverTimer;
+let dragging = false;
+let dragMoved = false;
+let suppressToggleClick = false;
+let dragStartY = 0;
+let dragStartTop = 0;
+
+toggle.addEventListener('pointerenter', event => {
+  if (event.pointerType === 'mouse' && !dragging) {
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => showDock(true), 220);
+  }
+});
+toggle.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
+toggle.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button > 0) return;
+  clearTimeout(hoverTimer);
+  dragging = true;
+  dragMoved = false;
+  dragStartY = event.clientY;
+  dragStartTop = toggle.getBoundingClientRect().top;
+  toggle.setPointerCapture(event.pointerId);
+});
+toggle.addEventListener('pointermove', event => {
+  if (!dragging || !event.isPrimary) return;
+  const deltaY = event.clientY - dragStartY;
+  if (!dragMoved && Math.abs(deltaY) < 6) return;
+  dragMoved = true;
+  toggle.classList.add('is-dragging');
+  const toggleHeight = toggle.offsetHeight || 58;
+  const range = Math.max(1, window.innerHeight - toggleHeight - edgeMargin * 2);
+  const nextTop = Math.min(window.innerHeight - toggleHeight - edgeMargin, Math.max(edgeMargin, dragStartTop + deltaY));
+  yRatio = (nextTop - edgeMargin) / range;
+  applyPosition(yRatio);
+});
+function finishDrag(event) {
+  if (!dragging) return;
+  dragging = false;
+  toggle.classList.remove('is-dragging');
+  if (dragMoved && yRatio !== null) {
+    localStorage.setItem(positionKey, String(yRatio));
+    if (event.type === 'pointerup') {
+      suppressToggleClick = true;
+      setTimeout(() => { suppressToggleClick = false; }, 0);
+    }
+  }
+}
+toggle.addEventListener('pointerup', finishDrag);
+toggle.addEventListener('pointercancel', finishDrag);
 toggle.onclick = () => {
+  clearTimeout(hoverTimer);
+  if (suppressToggleClick) {
+    suppressToggleClick = false;
+    return;
+  }
   showDock(true);
   dock.querySelector('.pod-list:not([hidden]) [aria-current="true"], .pod-player:not([hidden]) iframe').focus({ preventScroll: true });
 };
@@ -91,9 +172,9 @@ function loadFrame(item, play) {
   }
   frame.onload = stopIndicator;
   loadTimeout = setTimeout(stopIndicator, 5000);
-  frame.src = `https://music.163.com/outchain/player?type=${type}&id=${id}&auto=${play ? 1 : 0}&height=${height}`;
   player.replaceWith(frame);
   player = frame;
+  frame.src = `https://music.163.com/outchain/player?type=${type}&id=${id}&auto=${play ? 1 : 0}&height=${height}`;
 }
 const viewport = panel.querySelector('.pod-viewport');
 const trackToggle = panel.querySelector('.show-tracks');
@@ -144,8 +225,8 @@ function openPlayer(item, play = false) {
   activeSource = item;
   external.href = item.dataset.link;
   showTracks(false);
-  if (play || player.dataset.source !== item.dataset.link) loadFrame(item, play);
   showPlayer(true);
+  if (play || player.dataset.source !== item.dataset.link) loadFrame(item, play);
   updateLabels();
   pulseScreen();
 }

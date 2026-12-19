@@ -5,9 +5,12 @@ const ctx = canvas.getContext('2d');
 let frame;
 let selected;
 
+const containerOf = link => link.closest('li') ?? link;
+const hostOf = link => link.querySelector('.archive-name') ?? link;
+
 function stop() {
   cancelAnimationFrame(frame);
-  selected?.closest('li').classList.remove('signal-active');
+  if (selected) containerOf(selected).classList.remove('signal-active');
   selected?.classList.remove('signal-ready');
   selected = null;
   canvas.remove();
@@ -28,19 +31,19 @@ function fuzz(phase, age) {
   return Math.tanh(gain * string + .18) * (string > 0 ? 1 : .84);
 }
 
-function pulse(title) {
-  if (selected === title) return;
+function pulse(link) {
+  if (selected === link) return;
   stop();
-  selected = title;
-  title.closest('li').classList.add('signal-active');
+  selected = link;
+  containerOf(link).classList.add('signal-active');
   if (reducedMotion.matches || !ctx) return settle();
-  title.querySelector('.archive-name').append(canvas);
+  hostOf(link).append(canvas);
   const { width, height } = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
   canvas.width = Math.ceil(width * ratio);
   canvas.height = Math.ceil(height * ratio);
   ctx.scale(ratio, ratio);
-  ctx.strokeStyle = getComputedStyle(title).getPropertyValue('--signal').trim();
+  ctx.strokeStyle = getComputedStyle(link).getPropertyValue('--signal').trim();
   ctx.lineWidth = 1.25;
   ctx.lineJoin = 'round';
   const cycles = Math.max(2, width / 24);
@@ -66,27 +69,27 @@ function pulse(title) {
   frame = requestAnimationFrame(draw);
 }
 
-for (const title of document.querySelectorAll('.archive-title')) {
-  const row = title.closest('li');
-  title.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse') pulse(title);
+for (const link of document.querySelectorAll('.archive-title, .record-quote a')) {
+  const container = containerOf(link);
+  link.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') pulse(link);
   });
-  row.addEventListener('pointerleave', event => {
-    if (event.pointerType === 'mouse' && selected === title && !title.matches(':focus-visible')) stop();
+  container.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse' && selected === link && !link.matches(':focus-visible')) stop();
   });
-  title.addEventListener('focus', () => {
-    if (title.matches(':focus-visible')) pulse(title);
+  link.addEventListener('focus', () => {
+    if (link.matches(':focus-visible')) pulse(link);
   });
-  title.addEventListener('click', event => {
+  link.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    if (title.classList.contains('signal-ready')) return;
+    if (link.classList.contains('signal-ready')) return;
     event.preventDefault();
-    pulse(title);
+    pulse(link);
     if (event.detail === 0 && canvas.isConnected) settle();
   });
 }
 
 document.addEventListener('pointerdown', event => {
-  if (selected && !selected.closest('li').contains(event.target)) stop();
+  if (selected && !containerOf(selected).contains(event.target)) stop();
 });
 window.addEventListener('popstate', stop);
