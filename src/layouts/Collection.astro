@@ -14,10 +14,13 @@ import { videoEmbed } from '../data/video.js';
 import '../styles/paper.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const posts = await getCollection('posts');
-const playlists = ENTRIES.filter(entry => entry.type === 'music')
+const entries = ENTRIES.map(entry => entry.type === 'music'
+  ? { ...entry, title: `《${entry.title}》` }
+  : entry);
+const playlists = entries.filter(entry => entry.type === 'music')
   .sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite));
 const articles = posts.map(p => ({ ...p.data, type: 'blog', link: `${base}/posts/${p.slug}/` }));
-const timeline = [...ENTRIES, ...articles].sort((a, b) => b.date.localeCompare(a.date));
+const timeline = [...entries, ...articles].sort((a, b) => b.date.localeCompare(a.date));
 const covers = import.meta.glob('../assets/covers/*.webp', { eager: true, import: 'default' });
 const works = timeline.filter(work => work.pinned).map(work => {
   const key = new URL(work.link, Astro.site).pathname.split('/').filter(Boolean).at(-1);
@@ -187,7 +190,6 @@ const stampDate = new Intl.DateTimeFormat('en-GB', {
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={kind.icon} /></svg>
                       </span>
                       <span class="archive-name"><span class="title-text">{work.title}</span></span>
-                      {work.showDescription && work.desc && <small class="archive-description">{work.desc}</small>}
                     </a>
                     {work.type !== 'blog' && <a class="archive-source" href={work.link} target="_blank" rel="noopener noreferrer" aria-label={`打开原站：${work.title}`}>↗</a>}
                   </li>;
