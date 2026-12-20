@@ -1,0 +1,77 @@
+---
+const { design } = Astro.props;
+const range = (count) => Array.from({ length: count }, (_, i) => i);
+---
+<div class="sleeve-print" aria-hidden="true">
+  <svg viewBox="0 0 280 160" fill="currentColor">
+    {design === 'pendulum' ? (
+      <g>
+        {range(25).map(i => <rect x="138" y="5" width="4" height={i % 4 ? 10 : 24} transform={`rotate(${(i - 12) * 4} 140 144)`} />)}
+        <path d="M89 153l51-98 51 98z" />
+        <g transform="rotate(27 140 140)" fill="#cb482d">
+          <path d="M136 12h8v128h-8zM124 53h32l-3 22h-26z" />
+          <circle cx="140" cy="140" r="10" />
+        </g>
+      </g>
+    ) : design === 'frames' ? (
+      <g fill="none" stroke="currentColor" stroke-width="5">
+        {range(8).map(i => <rect x={46 + 13*i} y={9 + 10*i} width={188 - 19*i} height={142 - 17*i} />)}
+        <path d="M46 9l91 70m97-70-42 70M46 151l91-49m97 49-42-49" stroke-width="2" />
+      </g>
+    ) : design === 'duet' ? (
+      <g stroke-width="4" stroke-linecap="round">
+        {range(43).map(i => {
+          const x = 14 + i * 6;
+          const a = Math.round(4 + (1 + Math.sin(i * .39)) * (18 + 10 * Math.cos(i * .76)));
+          const b = Math.round(4 + (1 - Math.sin(i * .39)) * (18 + 10 * Math.sin(i * .97)));
+          return <><path stroke="currentColor" d={`M${x} 74v-${a}`} /><path stroke="#f2a16c" d={`M${x} 86v${b}`} /></>;
+        })}
+      </g>
+    ) : design === 'film' ? (
+      <g transform="rotate(-12 140 80)">
+        <path d="M18 34h244v92H18z" />
+        {range(20).map(i => <path fill="var(--stock)" d={`M${23+i*12} 39h6v6h-6z m0 76h6v6h-6z`} />)}
+        {range(3).map(i => <g transform={`translate(${25+i*79} 50)`}>
+          <path fill="var(--stock)" d="M0 0h72v60H0z" />
+          <circle fill="#bb4022" cx={16+i*20} cy={42-i*12} r="14" />
+          <path d={`M0 60L72 ${35-i*11}V60Z`} />
+        </g>)}
+      </g>
+    ) : design === 'bubbles' ? (
+      <g>
+        {[[66,90,36],[127,40,24],[163,98,55],[221,30,17],[232,115,9],[73,25,8]].map(([x,y,r],i) => (
+          <g transform={`translate(${x} ${y}) scale(${r/40})`}>
+            <circle r="40" fill={i % 2 ? '#cf596a' : 'currentColor'} />
+            <path d="M-27-6A28 28 0 0 1-8-27" fill="none" stroke="var(--stock)" stroke-width="5" stroke-linecap="round" />
+          </g>
+        ))}
+      </g>
+    ) : design === 'cutouts' ? (
+      <g>
+        <path d="M24 40L140 7l-23 147-47-34z" fill="#e3422e" />
+        <circle cx="183" cy="84" r="67" />
+        <path d="M203 8l-34 72 20 9-28 62 88-31 12-72z" fill="var(--stock)" />
+        <path d="M53 111l115-71-42 70 29 35z" />
+        <circle cx="213" cy="68" r="13" fill="#e3422e" />
+      </g>
+    ) : design === 'letterpress' ? (
+      <g transform="rotate(-8 140 80)">
+        <path d="M53 26h114v10H53zm0 22h73v10H53zm0 22h97v10H53zm0 22h57v10H53zm0 22h130v10H53z" />
+        <path d="M198 26h32v10h-20v80h20v10h-32zM180 48l-38 55h13l38-55z" fill="#bb4022" />
+      </g>
+    ) : design === 'tracking' ? (
+      <g>
+        <path d="M27 43V16h39m148 0h39v27M27 117v27h39m148 0h39v-27" stroke="currentColor" stroke-width="4" fill="none" />
+        <path d="M27 80h226M140 16v128" stroke="currentColor" stroke-dasharray="3 6" />
+        <rect x="88" y="34" width="104" height="92" fill="var(--stock)" stroke="#ff9e64" stroke-width="3" />
+        <path d="M115 59l50 42m0-42-50 42" stroke="currentColor" stroke-width="7" />
+        {[115,165].map(x => [59,101].map(y => <circle cx={x} cy={y} r="13" fill="none" stroke="currentColor" stroke-width="5" />))}
+        <circle cx="140" cy="80" r="12" />
+      </g>
+    ) : (
+      <g fill="none" stroke="currentColor" stroke-width="6">
+        {range(7).map(i => <circle cx="140" cy="80" r={12 + 10*i} />)}
+      </g>
+    )}
+  </svg>
+</div>

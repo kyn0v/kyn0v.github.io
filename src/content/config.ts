@@ -7,6 +7,7 @@ const posts = defineCollection({
     date: z.string(),                 // YYYY-MM-DD
     desc: z.string().default(''),
     pinned: z.boolean().default(false),
+    cover: z.string().optional(),
   }),
 });
 

@@ -536,12 +536,14 @@ main:has(.cinema:not([hidden])) :is(.crate, .flip, .record-quote) { display: non
   main:not(.is-switching) .sleeve[data-depth='0']:hover .glass-preview { opacity: 1; }
 }
 main:not(.is-switching) .sleeve[data-depth='0']:focus-visible .glass-preview { opacity: 1; }
-.sleeve:nth-child(3n+2) { --stock: #ad462f; --print: #ffe1aa; --stamp: #fff1d0; }
-.sleeve:nth-child(3n) { --stock: #183d55; --print: #b3d9ee; --stamp: #fff1d0; }
-.sleeve:nth-child(4n) { --stock: #d8b354; --print: #352822; --stamp: #762c1e; }
-.print { width: 46%; aspect-ratio: 1; align-self: center; border-radius: 50%; background: repeating-radial-gradient(circle at center, currentColor 0 1.2cqw, transparent 1.3cqw 2.3cqw); }
-.print.code { border-radius: 0; background: repeating-conic-gradient(currentColor 0 25%,transparent 0 50%) 0 0 / 9cqw 9cqw; }
-.print.blog { border-radius: 0; transform: skew(-18deg); background: repeating-linear-gradient(currentColor 0 1cqw,transparent 1cqw 3cqw); }
+.sleeve[data-cover='frames'] { --stock: #ad462f; --print: #ffe1aa; --stamp: #fff1d0; }
+.sleeve:is([data-cover='duet'], [data-cover='tracking']) { --stock: #183d55; --print: #b3d9ee; --stamp: #fff1d0; }
+.sleeve:is([data-cover='summer'], [data-cover='film']) { --stock: #d8b354; --print: #352822; --stamp: #762c1e; }
+.sleeve[data-cover='bubbles'] { --stock: #e7b9b7; --print: #741d3d; --stamp: #832739; }
+.sleeve[data-cover='cutouts'] { --stock: #192e54; --print: #fff0cf; --stamp: #fff0cf; }
+.sleeve[data-cover='letterpress'] { --stock: #eae3d3; --print: #252423; }
+.sleeve-print { width: 78%; align-self: center; }
+.sleeve-print svg { display: block; width: 100%; }
 .sleeve[data-depth='0'] { z-index: 4; box-shadow: 1px 2px 2px #0004, 4px 8px 13px #0003, 0 20px 34px #0002; }
 .sleeve[data-depth='1'], [data-peek='1'] { z-index: 3; transform: translate(9%, -4%) rotate(2.5deg) scale(.98); }
 .sleeve[data-depth='2'], [data-peek='2'] { z-index: 2; transform: translate(18%, -8%) rotate(5deg) scale(.96); }

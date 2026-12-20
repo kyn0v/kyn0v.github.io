@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import ThemeHead from '../components/ThemeHead.astro';
 import TextDistortion from '../components/TextDistortion.astro';
 import { PROFILE } from '../data/profile.js';
+import SleevePrint from '../components/SleevePrint.astro';
 import { ENTRIES, TYPE_META } from '../data/entries.js';
 const { view = 'records' } = Astro.props;
 const viewNames = {
@@ -205,7 +206,7 @@ const stampDate = new Intl.DateTimeFormat('en-GB', {
         </div>
         <div class="crate">
           {works.map((work, index) => (
-            <a class="sleeve" {...workLink(work)} data-depth={index} inert={index !== 0} draggable="false" aria-label={`打开${TYPE_META[work.type].zh}：${work.title}`}>
+            <a class="sleeve" data-cover={work.cover} {...workLink(work)} data-depth={index} inert={index !== 0} draggable="false" aria-label={`打开${TYPE_META[work.type].zh}：${work.title}`}>
               <time class="date-stamp" datetime={work.date}>
                 <span lang="en">{stampDate.format(new Date(work.date)).toUpperCase()}</span>
                 <span class="stamp-season">{seasonOf(work.date).name}</span>
@@ -223,8 +224,10 @@ const stampDate = new Intl.DateTimeFormat('en-GB', {
                   <path fill="#c54b2c" d="M250 320h40l-7 6h-25Z"/>
                   <path fill="none" stroke="#183a39" stroke-width="2" d="M271 321v-16l-8 10 18 9"/>
                 </svg>
-              ) : <div class={`print ${work.type}`} aria-hidden="true"></div>}
-              <h2>{work.title}</h2>
+              ) : <SleevePrint design={work.cover} />}
+              <h2>{work.type === 'code' ? work.title.split(' · ').map((part, i) => (
+                <>{i > 0 && <>{' · '}<br /></>}{part}</>
+              )) : work.title}</h2>
               <small class="sleeve-kind">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={TYPE_META[work.type].icon} /></svg>
                 {TYPE_META[work.type].zh}　↗

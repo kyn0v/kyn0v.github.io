@@ -3,6 +3,7 @@ title: "用 GitHub Pages 搭博客"
 date: "2021-02-06"
 desc: "记录用 Hexo + GitHub Pages 搭博客的踩坑。"
 pinned: true
+cover: letterpress
 ---
 通过GitPage搭建博客多次，每次都有新感觉（大雾）。
 
