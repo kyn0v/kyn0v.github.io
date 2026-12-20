@@ -11,7 +11,7 @@ const tibPaper = {
 // TODO 标记的字段等用户补充后替换。
 
 export const RESUME = {
-  updated: '2026-12-18',
+  updated: '2026-12-20',
   // 工作经验起始（YYYY-MM）；页面按当前日期动态计算年限
   experienceStart: '2021-05',
 
@@ -151,7 +151,7 @@ export const RESUME = {
       name: 'TIB-Net',
       paper: tibPaper,
       metrics: [
-        { value: '127', label: { zh: '被引用', en: 'Citations' } },
+        { value: '91', label: { zh: '被引用', en: 'Citations' } },
         { value: '6280', label: { zh: '全文浏览', en: 'Full-text views' } },
       ],
       tag: { zh: '微型无人机检测网络', en: 'Tiny-drone detection network' },
@@ -165,6 +165,10 @@ export const RESUME = {
       name: { zh: '知乎专栏《CV学习之目标检测》', en: 'Zhihu column: Learning Object Detection' },
       tag: { zh: '知乎专栏', en: 'Zhihu column' },
       desc: { zh: '目标检测方向的论文阅读笔记。', en: 'Paper-reading notes on object detection.' },
+      metrics: [
+        { value: '278', label: { zh: '赞同', en: 'Upvotes' } },
+        { value: '267', label: { zh: '订阅', en: 'Subscribers' } },
+      ],
       link: 'https://www.zhihu.com/column/c_1022508397446475776',
     },
   ],

@@ -1,5 +1,3 @@
-import { localize } from './home-language.js';
-
 const dock = document.querySelector('#listening');
 const backdrop = document.querySelector('.pod-backdrop');
 const toggle = document.querySelector('.pod-toggle');
@@ -18,7 +16,7 @@ let yRatio = (() => {
 
 function applyPosition(ratio) {
   if (ratio === null) return;
-  const toggleHeight = toggle.offsetHeight || 58;
+  const toggleHeight = toggle.offsetHeight;
   const range = Math.max(0, window.innerHeight - toggleHeight - edgeMargin * 2);
   const toggleTop = edgeMargin + Math.min(1, Math.max(0, ratio)) * range;
   toggle.style.top = `${toggleTop}px`;
@@ -47,7 +45,7 @@ function showDock(open, { hover = false } = {}) {
 }
 function updatePin(value) {
   pin.setAttribute('aria-pressed', String(value));
-  pin.title = value ? localize('取消固定', 'Unpin player') : localize('固定随身听', 'Pin player');
+  pin.title = value ? '取消固定' : '固定随身听';
 }
 function setPinned(value) {
   if (!value && wide.matches) hoverOpened = true;
@@ -101,7 +99,7 @@ toggle.addEventListener('pointermove', event => {
   if (!dragMoved && Math.abs(deltaY) < 6) return;
   dragMoved = true;
   toggle.classList.add('is-dragging');
-  const toggleHeight = toggle.offsetHeight || 58;
+  const toggleHeight = toggle.offsetHeight;
   const range = Math.max(1, window.innerHeight - toggleHeight - edgeMargin * 2);
   const nextTop = Math.min(window.innerHeight - toggleHeight - edgeMargin, Math.max(edgeMargin, dragStartTop + deltaY));
   yRatio = (nextTop - edgeMargin) / range;
@@ -140,7 +138,7 @@ dock.addEventListener('pointerleave', event => {
   if (event.pointerType === 'mouse' && !isPinned()) showDock(false);
 });
 document.addEventListener('click', event => {
-  if (event.defaultPrevented || dock.inert || dock.contains(event.target) || toggle.contains(event.target) || event.target.closest('#languageToggle')) return;
+  if (event.defaultPrevented || dock.inert || dock.contains(event.target) || toggle.contains(event.target)) return;
   if (!isPinned()) showDock(false);
 });
 document.addEventListener('keydown', event => {
@@ -199,8 +197,8 @@ const viewport = panel.querySelector('.pod-viewport');
 const trackToggle = panel.querySelector('.show-tracks');
 function showTracks(visible) {
   viewport.classList.toggle('tracks-visible', visible);
-  const label = activeSource?.dataset.kind === 'podcast' ? localize('节目列表', 'Episodes') : localize('播放列表', 'Playlist');
-  trackToggle.textContent = visible ? localize('返回播放', 'Now Playing') : label;
+  const label = activeSource?.dataset.kind === 'podcast' ? '节目列表' : '播放列表';
+  trackToggle.textContent = visible ? '返回播放' : label;
 }
 trackToggle.onclick = () => {
   showTracks(!viewport.classList.contains('tracks-visible'));
@@ -232,12 +230,11 @@ function browse(index) {
 
 function updateLabels() {
   updatePin(pin.getAttribute('aria-pressed') === 'true');
-  title.textContent = panel.hidden ? localize('我的歌单', 'My playlists') : (activeSource.querySelector('.archive-name, h2') ?? activeSource).textContent;
-  if (!panel.hidden) player.title = localize('网易云音乐：', 'NetEase Music: ') + title.textContent;
+  title.textContent = panel.hidden ? '我的歌单' : (activeSource.querySelector('.archive-name, h2') ?? activeSource).textContent;
+  if (!panel.hidden) player.title = '网易云音乐：' + title.textContent;
   showTracks(viewport.classList.contains('tracks-visible'));
 }
 updateLabels();
-document.addEventListener('home-language', updateLabels);
 retry.onclick = () => loadFrame(activeSource, false);
 
 function openPlayer(item, play = false) {

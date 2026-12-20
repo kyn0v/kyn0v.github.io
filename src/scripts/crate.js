@@ -1,4 +1,4 @@
-import { localize } from './home-language.js';
+import { setupResume } from './resume-print.js';
 import { clearReadme, prepareReadme } from './readme.js';
 import { openAudio } from './playlist-wheel.js';
 
@@ -8,7 +8,6 @@ const frame = cinema.querySelector('.video-frame');
 function syncReader() {
   frame.querySelector('iframe[data-kind="blog"]')?.contentDocument?.dispatchEvent(new Event('readerchange'));
 }
-document.addEventListener('home-language', syncReader);
 document.addEventListener('themechange', syncReader);
 const printer = cinema.querySelector('.printer');
 const back = cinema.querySelector('.video-links button');
@@ -46,20 +45,23 @@ function digits(value) {
     return `<svg aria-hidden="true" viewBox="0 0 16 28">${paths.join('')}</svg>`;
   }).join('');
 }
-function updateCounter() {
+let lastTilt = 0;
+function updateRecord() {
+  const angles = [-5, -4, -3, -2, 2, 3, 4, 5].filter(angle => Math.abs(angle - lastTilt) >= 2);
+  lastTilt = angles[Math.floor(Math.random() * angles.length)];
+  sleeves[current].style.setProperty('--stamp-tilt', `${lastTilt}deg`);
   counter.innerHTML = `<span>${digits(current + 1)}</span><i></i><span>${digits(sleeves.length)}</span>`;
 }
-updateCounter();
+updateRecord();
 
 function updateLabels() {
   edges.forEach(edge => {
     const target = sleeves[(current + Number(edge.dataset.peek)) % sleeves.length];
-    edge.setAttribute('aria-label', localize('切换到', 'Show ') + target.querySelector('h2').textContent);
+    edge.setAttribute('aria-label', '切换到' + target.querySelector('h2').textContent);
   });
   counter.setAttribute('aria-label', `${current + 1} / ${sleeves.length} · ${sleeves[current].querySelector('h2').textContent}`);
 }
 updateLabels();
-document.addEventListener('home-language', updateLabels);
 
 const stage = crate.closest('main');
 const flipNav = stage.querySelector('.flip');
@@ -75,9 +77,8 @@ const archive = stage.querySelector('.archive');
 const viewLinks = [...document.querySelectorAll('.switch-view')];
 const resumeView = stage.querySelector('.resume-view');
 const resumeLink = viewLinks.find(link => link.dataset.view === 'resume');
-resumeView.addEventListener('click', event => {
-  if (event.target.closest('#printBtn')) window.print();
-});
+const initialResume = resumeView.querySelector('#resume');
+if (initialResume) setupResume(initialResume);
 
 async function showStars(badge) {
   const repo = badge.parentElement.querySelector('.project-link').pathname;
@@ -143,6 +144,7 @@ async function loadResume() {
     return;
   }
   resumeView.append(resume);
+  setupResume(resume);
   resume.querySelectorAll('.repo-stars').forEach(showStars);
 }
 let previewOrigin;
@@ -170,43 +172,10 @@ function updateNavigation() {
 const { prefix, views } = document.querySelector('title').dataset;
 const viewNames = JSON.parse(views);
 updateNavigation();
-const identity = document.querySelector('.identity');
-function patIdentity() {
-  if (reduced.matches) return;
-  const avatar = identity.querySelector('img');
-  const name = identity.querySelector('h1');
-  const ripples = identity.querySelectorAll('.pat-avatar path');
-  for (const element of [avatar, name, ...ripples]) {
-    element.getAnimations().forEach(animation => animation.cancel());
-  }
-  avatar.animate([
-    { transform: 'none' },
-    { transform: 'scale(.9) rotate(-8deg)' },
-    { transform: 'scale(1.08) rotate(12deg)' },
-    { transform: 'rotate(-9deg)' },
-    { transform: 'rotate(5deg)' },
-    { transform: 'rotate(-2deg)' },
-    { transform: 'none' },
-  ], { duration: 480 });
-  ripples.forEach((line, index) => {
-    line.animate([
-      { transform: 'scale(.94)', opacity: 0 },
-      { transform: 'scale(1.02)', opacity: .9, offset: .28 },
-      { transform: 'scale(1.12)', opacity: 0 },
-    ], { delay: 65 + index * 65, duration: 340, easing: 'ease-out' });
-  });
-  name.animate([
-    { transform: 'none' },
-    { transform: 'translateY(-3px)' },
-    { transform: 'translateY(1px)' },
-    { transform: 'none' },
-  ], { delay: 80, duration: 300, easing: 'ease-out' });
-}
 for (const link of viewLinks) {
   link.onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (link === identity) patIdentity();
     if (stage.inert) return;
     if (document.body.dataset.view !== link.dataset.view) history.pushState(null, '', link.href);
     switchView(link.dataset.view);
@@ -368,7 +337,7 @@ function flip(step) {
   updateLabels();
   first.disabled = current === 0;
   const front = sleeves[current];
-  updateCounter();
+  updateRecord();
   if (moveFocus) front.focus({ preventScroll: true });
   if (!reduced.matches) {
     const lifted = step > 0 ? outgoing : front;

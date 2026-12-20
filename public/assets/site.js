@@ -7,18 +7,46 @@
     const nextTheme = () => root.dataset.theme === 'light' ? 'dark' : 'light';
     function updateThemeLabel() {
       const dark = nextTheme() === 'dark';
-      btn.title = root.lang === 'en'
-        ? (dark ? 'Switch to dark mode' : 'Switch to light mode')
-        : (dark ? '切换到夜间模式' : '切换到日间模式');
+      btn.title = dark ? '切换到夜间模式' : '切换到日间模式';
       btn.setAttribute('aria-label', btn.title);
     }
     updateThemeLabel();
     document.addEventListener('themechange', updateThemeLabel);
-    document.addEventListener('home-language', updateThemeLabel);
+    const avatar = btn.querySelector('.pat-avatar img');
+    function patIdentity() {
+      if (!avatar || reduceMotion) return;
+      const name = btn.querySelector('.identity-name');
+      const ripples = btn.querySelectorAll('.pat-avatar path');
+      for (const element of [avatar, name, ...ripples]) {
+        element.getAnimations().forEach(animation => animation.cancel());
+      }
+      avatar.animate([
+        { transform: 'none' },
+        { transform: 'scale(.9) rotate(-8deg)' },
+        { transform: 'scale(1.08) rotate(12deg)' },
+        { transform: 'rotate(-9deg)' },
+        { transform: 'rotate(5deg)' },
+        { transform: 'rotate(-2deg)' },
+        { transform: 'none' },
+      ], { duration: 480 });
+      ripples.forEach((line, index) => {
+        line.animate([
+          { transform: 'scale(.94)', opacity: 0 },
+          { transform: 'scale(1.02)', opacity: .9, offset: .28 },
+          { transform: 'scale(1.12)', opacity: 0 },
+        ], { delay: 65 + index * 65, duration: 340, easing: 'ease-out' });
+      });
+      name.animate([
+        { transform: 'none' },
+        { transform: 'translateY(-3px)' },
+        { transform: 'translateY(1px)' },
+        { transform: 'none' },
+      ], { delay: 80, duration: 300, easing: 'ease-out' });
+    }
     btn.addEventListener("click", () => {
       const theme = nextTheme();
-      try { localStorage.setItem("theme", theme); } catch {}
-      document.dispatchEvent(new CustomEvent("themechange", { detail: { theme } }));
+      document.dispatchEvent(new CustomEvent('themechoice', { detail: { theme } }));
+      patIdentity();
     });
   }
 

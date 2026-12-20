@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="52" viewBox="0 0 420 52" preserveAspectRatio="none">
+  <filter id="wear" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".14 .24" numOctaves="4" seed="12"/>
+    <feColorMatrix values="0 0 0 0 .36  0 0 0 0 .22  0 0 0 0 .12  6 0 0 0 -3.5"/>
+  </filter>
+  <rect width="420" height="52" filter="url(#wear)"/>
+  <path d="M6 2h24m4 0h3m62 0h9m186 0h18m70 0h7m4 0h18M13 50h5m4 0h38m60 0h9m73 0h22m94 0h4m13 0h26m30 0h15" stroke="#b7a38a" stroke-linecap="round"/>
+</svg>

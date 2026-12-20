@@ -40,6 +40,17 @@ function workLink(work) {
   };
 }
 const number = n => String(n).padStart(2, '0');
+const seasons = [
+  { name: '冬', icon: 'M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M4 11l4-1-1-4M20 13l-4 1 1 4M4 13l4 1-1 4M20 11l-4-1 1-4' },
+  { name: '春', icon: 'M12 21v-7C12 8 16 4 22 4c0 6-4 10-10 10ZM12 17C5 17 2 13 2 8c6 0 10 3 10 9ZM7 21h10' },
+  { name: '夏', icon: 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5' },
+  { name: '秋', icon: 'M5 18C2 11 6 6 12 5c3-.5 6-1 8-3 2 11-2 21-15 16ZM3 21 16 8M9 15v-4m0 4h5' },
+];
+const seasonIndex = date => Math.floor(Number(date.slice(5, 7)) / 3);
+const seasonOf = date => seasons[seasonIndex(date) % seasons.length];
+const stampDate = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC',
+});
 ---
 <!doctype html>
 <html lang="zh-CN" class="paper-page">
@@ -56,7 +67,8 @@ const number = n => String(n).padStart(2, '0');
     <div class="sky" id="sky" aria-hidden="true"><div class="stars"></div></div>
     <div class="paper-wrap">
       <header class="masthead">
-        <a class="identity switch-view" data-view="records" href={`${base}/`} aria-label="首页" data-label-en="Home" title="首页">
+        <h1 class="identity">
+          <button id="themeToggle" type="button" aria-label="切换日夜模式" title="切换日夜模式">
           <span class="pat-avatar">
             <img src={`${base}/assets/avatar.jpg`} alt="" width="40" height="40" />
             <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
@@ -64,31 +76,36 @@ const number = n => String(n).padStart(2, '0');
               <path d="M-6 14Q-5 6 2 0 M38 0Q45 6 46 14" />
             </svg>
           </span>
-          <h1>{PROFILE.name.replace(/\s+/g, '')}</h1>
-        </a>
-        <nav class="view-tabs" aria-label="内容导航" data-label-en="Navigation">
-          <a class="switch-view view-icon" data-view="records" href={`${base}/`} aria-current={view === 'records' ? 'page' : undefined} aria-label="作品集首页" title="作品集首页" data-label-en="Home">
+            <span class="identity-name">{PROFILE.name.replace(/\s+/g, '')}</span>
+            <svg class="theme-mark" width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
+              <path class="icon-moon" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>
+              <g class="icon-sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g>
+            </svg>
+          </button>
+        </h1>
+        <nav class="view-tabs" aria-label="内容导航">
+          <a class="switch-view view-icon" data-view="records" href={`${base}/`} aria-current={view === 'records' ? 'page' : undefined} aria-label="作品集首页" title="作品集首页">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9"/></svg>
           </a>
-          <a class="switch-view view-icon" data-view="timeline" href={`${base}/works/`} aria-current={view === 'timeline' ? 'page' : undefined} aria-label="时间线" title="时间线" data-label-en="Timeline">
+          <a class="switch-view view-icon" data-view="timeline" href={`${base}/works/`} aria-current={view === 'timeline' ? 'page' : undefined} aria-label="时间线" title="时间线">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4m10-4v4M3 10h18M7 14h2m3 0h2m-7 3h2"/></svg>
           </a>
-          <a class="switch-view view-icon" data-view="resume" href={`${base}/resume/`} aria-current={view === 'resume' ? 'page' : undefined} aria-label="简历" title="简历" data-label-en="Résumé">
+          <a class="switch-view view-icon" data-view="resume" href={`${base}/resume/`} aria-current={view === 'resume' ? 'page' : undefined} aria-label="简历" title="简历">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8l5.5 5.6V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5ZM14 3v5h5M8 12h8m-8 4h6"/></svg>
           </a>
         </nav>
-        <button id="languageToggle" type="button" lang="en" aria-label="Switch to English" title="Switch to English">EN</button>
-        <button class="theme-toggle" id="themeToggle" aria-label="切换日夜模式" title="切换日夜模式">
-          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.1 22c-5.5 0-10-4.5-10-10S6.6 2 12.1 2c.3 0 .6 0 .9.05a.75.75 0 0 1 .36 1.32 7 7 0 0 0 7.31 11.66.75.75 0 0 1 .98.98A10 10 0 0 1 12.1 22z"/></svg>
-          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM11 1h2v3h-2V1zm0 19h2v3h-2v-3zM3.5 4.9l1.4-1.4 2.1 2.1-1.4 1.4L3.5 4.9zm13.5 13.5l1.4-1.4 2.1 2.1-1.4 1.4-2.1-2.1zM19.1 3.5l1.4 1.4-2.1 2.1-1.4-1.4 2.1-2.1zM5.6 17l1.4 1.4-2.1 2.1-1.4-1.4L5.6 17zM1 11h3v2H1v-2zm19 0h3v2h-3v-2z"/></svg>
-        </button>
       </header>
-      <button class="pod-toggle" data-label-en="Music player" aria-controls="listening" aria-expanded="false" aria-label="随身听" title="随身听">♫</button>
+      <button class="pod-toggle" aria-controls="listening" aria-expanded="false" aria-label="随身听" title="随身听">
+        <!-- Phosphor MusicNotesFill · public/assets/phosphor-LICENSE.txt -->
+        <svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+          <path d="M212.92,17.71a7.89,7.89,0,0,0-6.86-1.46l-128,32A8,8,0,0,0,72,56V166.1A36,36,0,1,0,88,196V102.25l112-28V134.1A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.71Z" />
+        </svg>
+      </button>
       <div class="pod-backdrop" aria-hidden="true"></div>
-      <aside class="listening" id="listening" data-label-en="Music player" inert aria-label="随身听">
+      <aside class="listening" id="listening" inert aria-label="随身听">
         <div class="pod">
           <div class="pod-tools">
-            <button class="pin" data-label-en="Pin player" aria-label="固定随身听" title="固定随身听" aria-pressed="false">
+            <button class="pin" aria-label="固定随身听" title="固定随身听" aria-pressed="false">
               <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M7 3h10l-2 3v5l4 4H5l4-4V6z" />
                 <path d="M12 15v7" />
@@ -98,7 +115,7 @@ const number = n => String(n).padStart(2, '0');
           <div class="pod-screen">
             <div class="pod-glow" aria-hidden="true"></div>
             <div class="pod-bar"><span>我的歌单</span><b aria-hidden="true"></b></div>
-            <div class="pod-list" role="group" data-label-en="My playlists" aria-label="我的歌单">
+            <div class="pod-list" role="group" aria-label="我的歌单">
               {playlists.map((item,i) => <button type="button" data-link={item.link} aria-current={i===0 ? 'true' : 'false'} tabindex={i===0 ? 0 : -1}><span>{item.favorite ? '♥ ' : ''}{item.title}</span></button>)}
             </div>
             <div class="pod-player" hidden>
@@ -109,17 +126,17 @@ const number = n => String(n).padStart(2, '0');
               </div>
               <div class="pod-actions">
                 <button class="show-tracks" aria-controls="pod-viewport">播放列表</button>
-                <span class="pod-loading" role="status" data-en="Loading…" hidden>加载中…</span>
-                <button class="retry" data-en="Retry">重试</button>
+                <span class="pod-loading" role="status" hidden>加载中…</span>
+                <button class="retry">重试</button>
               </div>
             </div>
           </div>
-          <div class="wheel" role="group" data-label-en="Selection wheel" aria-label="随身听转盘">
-            <button class="menu" data-label-en="Back to menu" aria-label="返回菜单">MENU</button>
-            <button class="back" data-label-en="Previous item" aria-label="上一项">◀◀</button>
-            <button class="forward" data-label-en="Next item" aria-label="下一项">▶▶</button>
-            <a href={playlists[0]?.link} target="_blank" rel="noopener noreferrer" data-label-en="Open on NetEase" aria-label="在网易云打开" title="在网易云打开">↗</a>
-            <button class="confirm" data-label-en="Play from the start" aria-label="从头播放" title="从头播放"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3v18l15-9z"/></svg></button>
+          <div class="wheel" role="group" aria-label="随身听转盘">
+            <button class="menu" aria-label="返回菜单">MENU</button>
+            <button class="back" aria-label="上一项">◀◀</button>
+            <button class="forward" aria-label="下一项">▶▶</button>
+            <a href={playlists[0]?.link} target="_blank" rel="noopener noreferrer" aria-label="在网易云打开" title="在网易云打开">↗</a>
+            <button class="confirm" aria-label="从头播放" title="从头播放"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3v18l15-9z"/></svg></button>
           </div>
         </div>
       </aside>
@@ -148,37 +165,50 @@ const number = n => String(n).padStart(2, '0');
             }, { once: true });
           })();
         </script>
-        <section class="archive" aria-label="时间线" data-label-en="Timeline">
+        <section class="archive" aria-label="时间线">
           <div class="archive-tools"><SocialLinks /></div>
           {Array.from(years, ([year, entries]) => (
             <section class="archive-year">
               <h2><span>{year}</span></h2>
               <ol>
-                {entries.map(work => (
-                  <li>
-                    <span class="archive-icon" role="img" aria-label={TYPE_META[work.type].zh} title={TYPE_META[work.type].zh} data-label-en={TYPE_META[work.type].en}>
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={TYPE_META[work.type].icon} /></svg>
-                    </span>
+                {entries.map((work, index) => {
+                  const season = seasonOf(work.date);
+                  const older = entries[index + 1];
+                  const startsSeason = !older || seasonIndex(older.date) !== seasonIndex(work.date);
+                  const kind = TYPE_META[work.type];
+                  return <li>
+                    {startsSeason ? (
+                      <span class="archive-icon" role="img" aria-label={season.name} title={season.name}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={season.icon} /></svg>
+                      </span>
+                    ) : <span class="archive-icon season-dot" aria-hidden="true"></span>}
                     <a class="archive-title" {...workLink(work)}>
                       <time datetime={work.date}>{work.date.slice(5).replace('-', '.')}</time>
+                      <span class="archive-kind" role="img" aria-label={kind.zh} title={kind.zh}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={kind.icon} /></svg>
+                      </span>
                       <span class="archive-name"><span class="title-text">{work.title}</span></span>
+                      {work.showDescription && work.desc && <small class="archive-description">{work.desc}</small>}
                     </a>
-                    {work.type !== 'blog' && <a class="archive-source" href={work.link} target="_blank" rel="noopener noreferrer" aria-label={`打开原站：${work.title}`} data-label-en={`Open source: ${work.title}`}>↗</a>}
-                  </li>
-                ))}
+                    {work.type !== 'blog' && <a class="archive-source" href={work.link} target="_blank" rel="noopener noreferrer" aria-label={`打开原站：${work.title}`}>↗</a>}
+                  </li>;
+                })}
               </ol>
             </section>
           ))}
         </section>
         <div class="resume-view">
-          <span role="status" data-en="Loading résumé…" hidden>正在加载简历…</span>
-          <button type="button" data-en="Load failed. Retry" hidden>加载失败，点击重试</button>
+          <span role="status" hidden>正在加载简历…</span>
+          <button type="button" hidden>加载失败，点击重试</button>
           <slot />
         </div>
         <div class="crate">
           {works.map((work, index) => (
-            <a class="sleeve" {...workLink(work)} data-label-en={`Open ${TYPE_META[work.type].en}: ${work.title}`} data-depth={index} inert={index !== 0} draggable="false" aria-label={`打开${TYPE_META[work.type].zh}：${work.title}`}>
-              <small class="catalogue">JY — {number(index + 1)}　 /　 {work.date.slice(0,4)}</small>
+            <a class="sleeve" {...workLink(work)} data-depth={index} inert={index !== 0} draggable="false" aria-label={`打开${TYPE_META[work.type].zh}：${work.title}`}>
+              <time class="date-stamp" datetime={work.date}>
+                <span lang="en">{stampDate.format(new Date(work.date)).toUpperCase()}</span>
+                <span class="stamp-season">{seasonOf(work.date).name}</span>
+              </time>
               <span class="peek-title" aria-hidden="true">{number(index + 1)}　{work.title}</span>
               {work.cover === 'summer' ? (
                 <svg viewBox="0 0 400 400" aria-hidden="true">
@@ -194,7 +224,10 @@ const number = n => String(n).padStart(2, '0');
                 </svg>
               ) : <div class={`print ${work.type}`} aria-hidden="true"></div>}
               <h2>{work.title}</h2>
-              <small data-en={`${TYPE_META[work.type].en}　↗`}>{TYPE_META[work.type].zh}　↗</small>
+              <small class="sleeve-kind">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={TYPE_META[work.type].icon} /></svg>
+                {TYPE_META[work.type].zh}　↗
+              </small>
               <span class="glass-preview" aria-hidden="true">
                 {work.artwork && <img src={work.artwork.src} alt="" width={work.artwork.width} height={work.artwork.height} draggable="false" />}
                 <span class="glass-action">
@@ -209,22 +242,22 @@ const number = n => String(n).padStart(2, '0');
         </div>
         <div class="readme-notice" role="status">
             <div class="startup-notice" hidden>正在准备预览… <a target="_blank" rel="noopener noreferrer">打开原站 ↗</a></div>
-            <span class="printing" data-en="Loading README…" hidden>正在读取 README…</span>
+            <span class="printing" hidden>正在读取 README…</span>
             <div class="print-error" hidden>
-              <span data-en="README unavailable">无法读取 README</span>
-              <button data-en="Retry">重试</button>
+              <span>无法读取 README</span>
+              <button>重试</button>
               <a target="_blank" rel="noopener noreferrer">GitHub ↗</a>
             </div>
         </div>
-        <nav class="flip" data-label-en="Browse works" aria-label="翻看作品">
-          <button data-label-en="Previous work" aria-label="上一件">
+        <nav class="flip" aria-label="翻看作品">
+          <button aria-label="上一件">
             <svg viewBox="0 0 28 20" aria-hidden="true"><path d="M2 2h3v16H2zM6 10l10-8v16zm10 0 10-8v16z"/></svg>
           </button>
           <output aria-live="polite">01 / {number(works.length)}</output>
-          <button data-label-en="Next work" aria-label="下一件">
+          <button aria-label="下一件">
             <svg viewBox="0 0 28 20" aria-hidden="true"><path d="M26 2h-3v16h3zM22 10 12 2v16zM12 10 2 2v16z"/></svg>
           </button>
-          <button class="first-record" data-label-en="Back to first record" aria-label="回到第一张" title="回到第一张" disabled>
+          <button class="first-record" aria-label="回到第一张" title="回到第一张" disabled>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 5v6h6M3 11a9 9 0 1 1 2 7" />
             </svg>
@@ -247,18 +280,18 @@ const number = n => String(n).padStart(2, '0');
               <article></article>
             </div>
             <div class="paper-roll" aria-hidden="true"></div>
-            <button type="button" class="paper-top" aria-label="回到顶部" data-label-en="Back to top" title="回到顶部" inert>
+            <button type="button" class="paper-top" aria-label="回到顶部" title="回到顶部" inert>
               <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 3h12M5 11l5-5 5 5M10 6v11" />
               </svg>
             </button>
           </div>
           <div class="video-links">
-            <button type="button" data-en="← Back">← 返回</button>
+            <button type="button">← 返回</button>
             <a target="_blank" rel="noopener noreferrer">
               <span data-source="video">Bilibili ↗</span>
               <span data-source="code" hidden>GitHub ↗</span>
-              <span data-source="blog" data-en="Open article ↗" hidden>打开原文 ↗</span>
+              <span data-source="blog" hidden>打开原文 ↗</span>
             </a>
           </div>
         </section>

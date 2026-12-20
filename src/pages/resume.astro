@@ -50,10 +50,12 @@ const summary = {
     <!-- 抬头 -->
     <header class="resume-head">
       <h1>{h.name}</h1>
-      <button type="button" class="no-print" id="printBtn">
+      <div class="resume-actions no-print">
+        <button type="button" id="resumeLanguage" lang="en" aria-label="Switch to English" title="Switch to English">EN</button>
+        <button type="button" id="printBtn" aria-label="打印或保存为 PDF" title="打印或保存为 PDF">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM16 11h2"/></svg>
-        <span class="l l-zh">打印 / 保存 PDF</span><span class="l l-en">Print / Save PDF</span>
-      </button>
+        </button>
+      </div>
       <div class="resume-role" set:html={bi(h.title)} />
       <nav class="socials resume-socials">
         <a href={h.github} target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
@@ -105,7 +107,7 @@ const summary = {
     </section>
 
     <!-- 个人项目 -->
-    <section class="resume-sec">
+    <section class="resume-sec resume-projects">
       <h2 class="resume-h"><span class="l l-zh">个人项目</span><span class="l l-en">Personal Projects</span></h2>
       {RESUME.projects.map((p) => (
         <div class="resume-item">

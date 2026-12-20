@@ -18,11 +18,41 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       color.content = color.dataset[theme];
       root.style.setProperty('--page-background', color.content);
     }
-    let saved;
-    try { saved = localStorage.getItem('theme'); } catch {}
-    apply(saved === 'light' || saved === 'dark' ? saved :
-      matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const key = 'theme-override';
+    const morning = 6, evening = 19;
+    let override;
+    let timer;
+    function syncTheme(manual) {
+      const now = new Date();
+      const hour = now.getHours();
+      const daytime = hour >= morning && hour < evening;
+      const automatic = daytime ? 'light' : 'dark';
+      const next = new Date(now);
+      if (hour >= evening) next.setDate(next.getDate() + 1);
+      const until = next.setHours(daytime ? evening : morning, 0, 0, 0);
+      if (manual) {
+        override = manual === automatic ? null : { theme: manual, until };
+        try {
+          if (override) localStorage.setItem(key, JSON.stringify(override));
+          else localStorage.removeItem(key);
+        } catch {}
+      } else {
+        try { override = JSON.parse(localStorage.getItem(key)); } catch {}
+      }
+      const theme = override?.until === until && ['light', 'dark'].includes(override.theme)
+        ? override.theme : automatic;
+      if (root.dataset.theme !== theme) {
+        document.dispatchEvent(new CustomEvent('themechange', { detail: { theme } }));
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => syncTheme(), until - now.getTime());
+    }
     document.addEventListener('themechange', event => apply(event.detail.theme));
+    document.addEventListener('themechoice', event => syncTheme(event.detail.theme));
+    window.addEventListener('storage', event => { if (event.key === key) syncTheme(); });
+    window.addEventListener('pageshow', () => syncTheme());
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncTheme(); });
+    syncTheme();
   })();
 </script>
 <link rel="stylesheet" href={`${base}/assets/style.css`} />

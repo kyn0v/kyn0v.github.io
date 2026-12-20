@@ -14,7 +14,7 @@ export const tibNet = {
 
 export const ENTRIES = [
   // —— 代码项目（来自 github.com/kyn0v 真实仓库，日期为仓库创建时间）——
-  { date: "2026-10-31", type: "code", title: "Tele", desc: "A Harness for Musical Interaction", link: "https://github.com/kyn0v/Tele" },
+  { date: "2026-10-31", type: "code", title: "Tele", showDescription: true, desc: "A Harness for Musical Interaction", link: "https://github.com/kyn0v/Tele" },
   bandMetronome,
   { date: "2026-06-19", type: "code", title: "ghost-among-us · 跨端多人游戏", desc: "基于 uni-app 的跨端多人游戏，client / server 全栈 TypeScript 实现。", link: "https://github.com/kyn0v/ghost-among-us" },
   { date: "2026-05-31", type: "code", title: "Binwak · 城市漫步 Bingo 打卡", desc: "CityWalk Bingo！", link: "https://github.com/kyn0v/Binwak" },
