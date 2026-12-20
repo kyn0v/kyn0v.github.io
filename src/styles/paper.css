@@ -31,6 +31,30 @@ html:not([data-theme='light']) .paper { --ink: #f7f6ef; --muted: #c3c7d1; }
 .paper .sky { bottom: calc(0px - env(safe-area-inset-bottom, 0px)); }
 .paper button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .paper :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.paper-rain {
+  position: fixed; inset: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  overflow: hidden; pointer-events: none; mix-blend-mode: multiply;
+}
+.paper-rain span {
+  position: absolute; translate: -50% -50%; filter: blur(.55px);
+  animation: soak ease-out both;
+}
+.paper-rain span::before {
+  content: ''; position: absolute; inset: 0; clip-path: var(--wet-edge);
+  background: radial-gradient(ellipse at 43% 52%, #829398, #b0bcbd 41%, #849497 68%), url('../assets/paper-texture.svg');
+  background-blend-mode: multiply;
+}
+.paper-rain span::after {
+  content: ''; position: absolute; inset: -50%; background: var(--specks, none);
+}
+@keyframes soak {
+  0% { opacity: 0; transform: scale(.14); }
+  3% { opacity: .44; transform: scale(.48); }
+  16% { opacity: .27; transform: scale(.76); }
+  55% { opacity: .14; transform: scale(.95); }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+@media print, (prefers-reduced-motion: reduce) { .paper-rain { display: none; } }
 .paper-wrap {
   --header-height: 88px;
   --cover-gap: clamp(74px, 13svh, 150px);

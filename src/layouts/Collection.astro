@@ -65,6 +65,7 @@ const stampDate = new Intl.DateTimeFormat('en-GB', {
   <body class="paper" data-view={view}>
     <TextDistortion />
     <div class="sky" id="sky" aria-hidden="true"><div class="stars"></div></div>
+    <div class="paper-rain" aria-hidden="true"></div>
     <div class="paper-wrap">
       <header class="masthead">
         <h1 class="identity">
@@ -299,6 +300,7 @@ const stampDate = new Intl.DateTimeFormat('en-GB', {
     </div>
     <script is:inline src={`${base}/assets/site.js`}></script>
     <script>
+      import '../scripts/paper-rain.js';
       import '../scripts/crate.js';
       import '../scripts/timeline-signal.js';
     </script>
