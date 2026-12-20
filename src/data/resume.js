@@ -17,7 +17,6 @@ export const RESUME = {
 
   // —— 抬头 / 基本信息 ——
   header: {
-    name: 'Jian Yang',
     title: { zh: '软件开发工程师', en: 'Software Development Engineer' },
     // 只到城市级；隐私考虑，按需填写（可留空则不显示）
     location: { zh: '', en: '' },

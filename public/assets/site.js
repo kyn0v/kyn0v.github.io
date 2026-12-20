@@ -15,9 +15,8 @@
     const avatar = btn.querySelector('.pat-avatar img');
     function patIdentity() {
       if (!avatar || reduceMotion) return;
-      const name = btn.querySelector('.identity-name');
       const ripples = btn.querySelectorAll('.pat-avatar path');
-      for (const element of [avatar, name, ...ripples]) {
+      for (const element of [avatar, ...ripples]) {
         element.getAnimations().forEach(animation => animation.cancel());
       }
       avatar.animate([
@@ -36,12 +35,6 @@
           { transform: 'scale(1.12)', opacity: 0 },
         ], { delay: 65 + index * 65, duration: 340, easing: 'ease-out' });
       });
-      name.animate([
-        { transform: 'none' },
-        { transform: 'translateY(-3px)' },
-        { transform: 'translateY(1px)' },
-        { transform: 'none' },
-      ], { delay: 80, duration: 300, easing: 'ease-out' });
     }
     btn.addEventListener("click", () => {
       const theme = nextTheme();
