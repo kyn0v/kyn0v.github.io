@@ -54,7 +54,7 @@ export const ENTRIES = [
   { date: "2016-01-17", type: "music", title: "电影配乐", desc: "配乐承载着电影的气息", link: "https://music.163.com/playlist?id=155449195" },
   { date: "2015-03-09", type: "music", favorite: true, title: "我喜欢的音乐", desc: "", link: "https://music.163.com/playlist?id=57196439" },
   // —— 知乎专栏和文章 ——
-  { date: "2026-06-28", dateSource: "column", type: "article", pinned: true, cover: "frames", title: "Learn Harness Engineering", desc: "近期对 AI Harness 的思考。", link: "https://zhuanlan.zhihu.com/p/2054713821470646532" },
+  { date: "2026-06-28", dateSource: "column", type: "article", pinned: true, cover: "frames", title: "Harness Engineering 的本质是什么？", desc: "近期对 AI Harness 的思考。", link: "https://www.zhihu.com/question/2016648624256340425/answer/2057265517468062771" },
   { date: "2020-08-12", dateSource: "column", type: "article", title: "「Intervals」Introduction", desc: "介绍音程。", link: "https://zhuanlan.zhihu.com/p/390464072" },
   { date: "2018-07-26", type: "column", title: "CV 学习之目标检测", desc: "目标检测方向的论文阅读笔记。", link: "https://www.zhihu.com/column/c_1022508397446475776" },
 ];
