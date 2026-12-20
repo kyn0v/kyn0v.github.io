@@ -4,7 +4,6 @@ import ThemeHead from '../components/ThemeHead.astro';
 import TextDistortion from '../components/TextDistortion.astro';
 import { PROFILE } from '../data/profile.js';
 import { ENTRIES, TYPE_META } from '../data/entries.js';
-import SocialLinks from '../components/SocialLinks.astro';
 const { view = 'records' } = Astro.props;
 const viewNames = {
   records: 'Blog',
@@ -167,7 +166,6 @@ const stampDate = new Intl.DateTimeFormat('en-GB', {
           })();
         </script>
         <section class="archive" aria-label="时间线">
-          <div class="archive-tools"><SocialLinks /></div>
           {Array.from(years, ([year, entries]) => (
             <section class="archive-year">
               <h2><span>{year}</span></h2>
