@@ -12,7 +12,7 @@
     }
     updateThemeLabel();
     document.addEventListener('themechange', updateThemeLabel);
-    const avatar = btn.querySelector('.pat-avatar img');
+    const avatar = btn.querySelector('.pat-avatar');
     function patIdentity() {
       if (!avatar || reduceMotion) return;
       const ripples = btn.querySelectorAll('.pat-avatar path');

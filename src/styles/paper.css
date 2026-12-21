@@ -65,13 +65,13 @@ html:not([data-theme='light']) .paper { --ink: #f7f6ef; --muted: #c3c7d1; }
 .masthead { display: flex; align-items: center; white-space: nowrap; gap: 8px; min-height: var(--header-height); font-size: 14px; }
 .identity { margin-right: auto; }
 .identity button { display: flex; align-items: center; gap: 7px; min-height: 44px; }
-.pat-avatar { position: relative; }
-.pat-avatar img {
-  display: block; border-radius: 50%; object-fit: cover;
-  outline: 2px solid color-mix(in srgb, var(--ink) 75%, transparent);
-  outline-offset: 0;
+.pat-avatar { position: relative; border-radius: 50%; box-shadow: 0 1px 3px 1px #0002; }
+.pat-avatar img { display: block; border-radius: 50%; object-fit: cover; }
+.pat-avatar::before {
+  content: ''; position: absolute; inset: -8%; border-radius: 50%; pointer-events: none;
+  background: url('/assets/basketball-rim.svg') center / contain no-repeat;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 42%, transparent);
 }
-[data-theme='light'] .pat-avatar img { outline-color: color-mix(in srgb, var(--ink) 40%, transparent); }
 .pat-avatar svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .pat-avatar path { opacity: 0; transform-origin: center; transform-box: view-box; }
 .record-quote {
