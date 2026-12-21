@@ -74,7 +74,7 @@ const stampDate = new Intl.DateTimeFormat('en-GB', {
         <h1 class="identity">
           <button id="themeToggle" type="button" aria-label="切换日夜模式" title="切换日夜模式">
           <span class="pat-avatar">
-            <img src={`${base}/assets/avatar.jpg`} alt="" width="40" height="40" />
+            <img src={`${base}/assets/avatar.jpg`} alt="" width="48" height="48" />
             <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
               <path d="M-2 16Q-1 9 5 4 M35 4Q41 9 42 16" />
               <path d="M-6 14Q-5 6 2 0 M38 0Q45 6 46 14" />
@@ -253,16 +253,23 @@ const stampDate = new Intl.DateTimeFormat('en-GB', {
             </div>
         </div>
         <nav class="flip" aria-label="翻看作品">
-          <button aria-label="上一件">
+          <button class="flip-key" aria-label="上一件">
             <svg viewBox="0 0 28 20" aria-hidden="true"><path d="M2 2h3v16H2zM6 10l10-8v16zm10 0 10-8v16z"/></svg>
           </button>
           <output aria-live="polite">01 / {number(works.length)}</output>
-          <button aria-label="下一件">
+          <button class="flip-key" aria-label="下一件">
             <svg viewBox="0 0 28 20" aria-hidden="true"><path d="M26 2h-3v16h3zM22 10 12 2v16zM12 10 2 2v16z"/></svg>
           </button>
           <button class="first-record" aria-label="回到第一张" title="回到第一张" disabled>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 5v6h6M3 11a9 9 0 1 1 2 7" />
+            </svg>
+          </button>
+          <button type="button" class="record-sound" aria-label="唱片音效" aria-pressed="true" title="关闭唱片音效">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3z" />
+              <path class="sound-on" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+              <path class="sound-off" d="m16 9 6 6m0-6-6 6" />
             </svg>
           </button>
         </nav>

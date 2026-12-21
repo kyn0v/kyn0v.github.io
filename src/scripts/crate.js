@@ -1,3 +1,4 @@
+import { setupRecordSound } from './record-sound.js';
 import { setupResume } from './resume-print.js';
 import { clearReadme, prepareReadme } from './readme.js';
 import { openAudio } from './playlist-wheel.js';
@@ -14,7 +15,9 @@ const back = cinema.querySelector('.video-links button');
 const heading = cinema.querySelector('.preview-heading');
 const description = heading.querySelector('p');
 const sleeves = [...crate.querySelectorAll('.sleeve')];
-const [previous, next, first] = document.querySelectorAll('.flip button');
+const [previous, next] = document.querySelectorAll('.flip-key');
+const first = document.querySelector('.first-record');
+const playRecordSound = setupRecordSound(document.querySelector('.record-sound'));
 const counter = document.querySelector('.flip output');
 const edges = [...crate.querySelectorAll('.sleeve-edge')];
 for (const edge of edges) {
@@ -326,6 +329,7 @@ async function changeView(opening, cover = previewOrigin, restoring = false) {
 
 function flip(step) {
   if (!step || stage.inert) return;
+  playRecordSound('slide');
   clearReadme();
   const outgoing = sleeves[current];
   const moveFocus = document.activeElement === outgoing;
@@ -408,6 +412,7 @@ stage.addEventListener('click', event => {
   }
   const cover = event.target.closest('.sleeve, .archive-title');
   if (!cover || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (cover.classList.contains('sleeve')) playRecordSound('select');
   clearReadme();
   if (cover.dataset.kind === 'music' || cover.dataset.kind === 'podcast') {
     if (openAudio(cover)) event.preventDefault();

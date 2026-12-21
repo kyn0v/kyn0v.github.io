@@ -59,6 +59,20 @@ const range = (count) => Array.from({ length: count }, (_, i) => i);
         <path d="M53 26h114v10H53zm0 22h73v10H53zm0 22h97v10H53zm0 22h57v10H53zm0 22h130v10H53z" />
         <path d="M198 26h32v10h-20v80h20v10h-32zM180 48l-38 55h13l38-55z" fill="#bb4022" />
       </g>
+    ) : design === 'objects' ? (
+      <g>
+        <path d="M15 43V9h34m182 0h34v34M15 117v34h34m182 0h34v-34" fill="none" stroke="currentColor" stroke-width="4" />
+        <circle cx="86" cy="90" r="39" fill="#c54b2c" />
+        <path d="M130 105l47-74 47 74z" />
+        <path d="M189 95h45v38h-45z" fill="#fff0cb" />
+        <g fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="41" y="45" width="90" height="90" />
+          <rect x="124" y="24" width="106" height="87" />
+          <rect x="184" y="90" width="55" height="48" stroke="#ad3922" />
+        </g>
+        <path d="M40 36h27v9H40zm83-21h34v9h-34z" />
+        <path d="M183 81h20v9h-20z" fill="#ad3922" />
+      </g>
     ) : design === 'tracking' ? (
       <g>
         <path d="M27 43V16h39m148 0h39v27M27 117v27h39m148 0h39v-27" stroke="currentColor" stroke-width="4" fill="none" />

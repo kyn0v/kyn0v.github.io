@@ -1,4 +1,4 @@
-import { bandMetronome, tibNet } from './entries.js';
+import { bandMetronome, cvColumn, tibNet } from './entries.js';
 
 const tibPaper = {
   title: 'TIB-Net: Drone Detection Network With Tiny Iterative Backbone',
@@ -163,12 +163,12 @@ export const RESUME = {
     {
       name: { zh: '知乎专栏《CV学习之目标检测》', en: 'Zhihu column: Learning Object Detection' },
       tag: { zh: '知乎专栏', en: 'Zhihu column' },
-      desc: { zh: '目标检测方向的论文阅读笔记。', en: 'Paper-reading notes on object detection.' },
+      desc: { zh: cvColumn.desc, en: 'Paper-reading notes on object detection.' },
       metrics: [
         { value: '278', label: { zh: '赞同', en: 'Upvotes' } },
         { value: '267', label: { zh: '订阅', en: 'Subscribers' } },
       ],
-      link: 'https://www.zhihu.com/column/c_1022508397446475776',
+      link: cvColumn.link,
     },
   ],
 };

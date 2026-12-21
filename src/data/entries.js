@@ -12,6 +12,12 @@ export const tibNet = {
   desc: "论文配套代码，迭代式骨干网络。", link: "https://github.com/kyn0v/TIB-Net",
 };
 
+export const cvColumn = {
+  date: "2018-07-26", type: "column", pinned: true, cover: "objects",
+  title: "CV 学习之目标检测", desc: "目标检测方向的论文阅读笔记。",
+  link: "https://www.zhihu.com/column/c_1022508397446475776",
+};
+
 export const ENTRIES = [
   // —— 代码项目（来自 github.com/kyn0v 真实仓库，日期为仓库创建时间）——
   { date: "2026-10-31", type: "code", title: "Tele · A Harness for Musical Interaction", link: "https://github.com/kyn0v/Tele" },
@@ -56,7 +62,7 @@ export const ENTRIES = [
   // —— 知乎专栏和文章 ——
   { date: "2026-06-28", dateSource: "column", type: "article", pinned: true, cover: "frames", title: "Harness Engineering 的本质是什么？", desc: "近期对 AI Harness 的思考。", link: "https://www.zhihu.com/question/2016648624256340425/answer/2057265517468062771" },
   { date: "2020-08-12", dateSource: "column", type: "article", title: "「Intervals」Introduction", desc: "介绍音程。", link: "https://zhuanlan.zhihu.com/p/390464072" },
-  { date: "2018-07-26", type: "column", title: "CV 学习之目标检测", desc: "目标检测方向的论文阅读笔记。", link: "https://www.zhihu.com/column/c_1022508397446475776" },
+  cvColumn,
 ];
 
 const article = { zh: '文章', en: 'Article', icon: 'M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6' };
