@@ -68,9 +68,13 @@ html:not([data-theme='light']) .paper { --ink: #f7f6ef; --muted: #c3c7d1; }
 .pat-avatar { position: relative; border-radius: 50%; box-shadow: 0 1px 3px 1px #0002; }
 .pat-avatar img { display: block; border-radius: 50%; object-fit: cover; }
 .pat-avatar::before {
-  content: ''; position: absolute; inset: -8%; border-radius: 50%; pointer-events: none;
-  background: url('/assets/basketball-rim.svg') center / contain no-repeat;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 42%, transparent);
+  content: ''; position: absolute; inset: -2px; padding: 2px; border-radius: 50%; pointer-events: none;
+  --rim: color-mix(in srgb, var(--ink) 38%, transparent);
+  --glint: #fffe;
+  background: conic-gradient(from -45deg, var(--glint), var(--rim) 16%, transparent 29%,
+    var(--rim) 43%, var(--glint) 48%, var(--rim) 54%, transparent 72%, var(--rim) 86%, var(--glint));
+  mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+  mask-composite: exclude;
 }
 .pat-avatar svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .pat-avatar path { opacity: 0; transform-origin: center; transform-box: view-box; }

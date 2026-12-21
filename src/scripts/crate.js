@@ -207,6 +207,7 @@ if (history.state?.timelinePreview) restoreHistory();
 
 async function changeView(opening, cover = previewOrigin, restoring = false) {
   if (stage.inert) return;
+  if (!opening) playRecordSound('release');
   const fromTimeline = archive.contains(cover);
   const { repo, kind } = cover.dataset;
   if (opening && repo && !(await prepareReadme(cover))) return;
