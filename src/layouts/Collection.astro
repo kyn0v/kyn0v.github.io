@@ -306,6 +306,11 @@ const stampDate = new Intl.DateTimeFormat('en-GB', {
           </div>
         </section>
       </main>
+      {PROFILE.icp && (
+        <footer class="filing">
+          <a href="http://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{PROFILE.icp}</a>
+        </footer>
+      )}
     </div>
     <script is:inline src={`${base}/assets/site.js`}></script>
     <script>

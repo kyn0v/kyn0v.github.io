@@ -61,7 +61,14 @@ html:not([data-theme='light']) .paper { --ink: #f7f6ef; --muted: #c3c7d1; }
   --cover-size: min(60vw, 46svh, 420px);
   --docked-size: min(var(--cover-size), (100vw - 360px) / 1.30);
   position: relative; max-width: 960px; margin: auto; padding: 0 6vw;
+  min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column;
 }
+.filing { margin-top: auto; height: 40px; text-align: center; font-size: 12px; color: var(--muted); }
+.filing a { display: inline-block; padding: 6px; color: inherit; }
+.filing a:hover { text-decoration: underline; text-underline-offset: 3px; }
+body:not([data-view='records']) .filing, main:has(.cinema:not([hidden])) + .filing { display: none; }
+body[data-view='records'] .filing { transform: translateY(-8px); }
 .masthead { display: flex; align-items: center; white-space: nowrap; gap: 8px; min-height: var(--header-height); font-size: 14px; }
 .identity { margin-right: auto; }
 .identity button { display: flex; align-items: center; gap: 7px; min-height: 44px; }
@@ -393,11 +400,6 @@ main:has(.cinema:not([hidden])) :is(.crate, .flip, .record-quote) { display: non
 .video-links a canvas.signal-wave { bottom: 2px; }
 .video-links a.signal-ready::after { bottom: 4px; }
 @media (max-width: 719px) {
-  .paper-wrap {
-    min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    display: flex;
-    flex-direction: column;
-  }
   body.paper[data-view='records'] main:not(:has(.cinema:not([hidden]))),
   .paper main:has(.cinema[data-kind='video']:not([hidden])) {
     flex: 1;
