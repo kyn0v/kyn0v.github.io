@@ -1,9 +1,19 @@
-name: Deploy to GitHub Pages
+name: Deploy Blog (GitHub Pages + Aliyun ECS)
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      target:
+        description: Deployment target
+        required: true
+        default: both
+        type: choice
+        options:
+          - both
+          - ecs
+          - pages
 
 permissions:
   contents: read
@@ -11,8 +21,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   build:
@@ -29,12 +39,22 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
-      - name: Upload artifact
+      - name: Upload GitHub Pages artifact
+        if: github.event_name == 'push' || inputs.target == 'both' || inputs.target == 'pages'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
+      - name: Upload ECS artifact
+        if: github.event_name == 'push' || inputs.target == 'both' || inputs.target == 'ecs'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: ./dist
+          retention-days: 7
+          if-no-files-found: error
 
-  deploy:
+  deploy-pages:
+    if: github.event_name == 'push' || inputs.target == 'both' || inputs.target == 'pages'
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -44,3 +64,71 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  deploy-ecs:
+    if: github.event_name == 'push' || inputs.target == 'both' || inputs.target == 'ecs'
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      ECS_HOST: ${{ secrets.ECS_HOST }}
+      ECS_PORT: ${{ secrets.ECS_PORT }}
+      ECS_USER: ${{ secrets.ECS_USER }}
+      ECS_SSH_KEY: ${{ secrets.ECS_SSH_KEY }}
+      ECS_HOST_KEY: ${{ secrets.ECS_HOST_KEY }}
+      RELEASE_ID: ${{ github.run_number }}-${{ github.sha }}
+    steps:
+      - name: Validate ECS secrets
+        run: |
+          set -euo pipefail
+          for key in ECS_HOST ECS_USER ECS_SSH_KEY ECS_HOST_KEY; do
+            if [ -z "${!key:-}" ]; then
+              echo "::error::Missing required secret: $key"
+              exit 1
+            fi
+          done
+
+      - name: Download built dist
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: ./dist
+
+      - name: Setup SSH
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$ECS_SSH_KEY" > ~/.ssh/ecs_deploy_key
+          chmod 600 ~/.ssh/ecs_deploy_key
+          printf '%s\n' "$ECS_HOST_KEY" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Upload and atomically switch release on ECS
+        run: |
+          set -euo pipefail
+          PORT="${ECS_PORT:-22}"
+          SHORT_RELEASE="${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}"
+          REMOTE_BASE="/var/www/kynov.cn"
+          REMOTE_RELEASE="${REMOTE_BASE}/releases/${SHORT_RELEASE}"
+          SSH_OPTS="-p ${PORT} -i ~/.ssh/ecs_deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
+
+          ssh ${SSH_OPTS} "${ECS_USER}@${ECS_HOST}" "mkdir -p '${REMOTE_RELEASE}'"
+
+          rsync -az --delete \
+            -e "ssh ${SSH_OPTS}" \
+            ./dist/ \
+            "${ECS_USER}@${ECS_HOST}:${REMOTE_RELEASE}/"
+
+          ssh ${SSH_OPTS} "${ECS_USER}@${ECS_HOST}" "
+            set -euo pipefail
+            test -f '${REMOTE_RELEASE}/index.html'
+            chmod -R u=rwX,go=rX '${REMOTE_RELEASE}'
+            ln -sfn '${REMOTE_RELEASE}' '${REMOTE_BASE}/current'
+            cd '${REMOTE_BASE}/releases'
+            ls -1dt */ 2>/dev/null | tail -n +6 | xargs -r rm -rf --
+            ls -ld '${REMOTE_BASE}/current'
+          "
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/ecs_deploy_key
