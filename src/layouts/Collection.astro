@@ -74,13 +74,13 @@ const stampDate = new Intl.DateTimeFormat('en-GB', {
         <h1 class="identity">
           <button id="themeToggle" type="button" aria-label="切换日夜模式" title="切换日夜模式">
           <span class="pat-avatar">
-            <img src={`${base}/assets/avatar.jpg`} alt="" width="48" height="48" />
+            <img src={`${base}/assets/avatar.jpg`} alt="" width="56" height="56" />
             <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
               <path d="M-2 16Q-1 9 5 4 M35 4Q41 9 42 16" />
               <path d="M-6 14Q-5 6 2 0 M38 0Q45 6 46 14" />
             </svg>
           </span>
-            <svg class="theme-mark" width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
+            <svg class="theme-mark" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
               <path class="icon-moon" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>
               <g class="icon-sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g>
             </svg>
@@ -273,11 +273,6 @@ const stampDate = new Intl.DateTimeFormat('en-GB', {
             </svg>
           </button>
         </nav>
-        {PROFILE.slogan && (
-          <p class="record-quote" lang="zh-CN">
-            {PROFILE.sloganSource ? <a href={PROFILE.sloganSource} target="_blank" rel="noopener noreferrer"><span class="quote-text">{PROFILE.slogan}</span></a> : PROFILE.slogan}
-          </p>
-        )}
         <section class="cinema" hidden aria-labelledby="video-title" tabindex="-1">
           <header class="preview-heading">
             <h2 id="video-title"></h2>
@@ -306,9 +301,14 @@ const stampDate = new Intl.DateTimeFormat('en-GB', {
           </div>
         </section>
       </main>
-      {PROFILE.icp && (
-        <footer class="filing">
-          <a href="http://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{PROFILE.icp}</a>
+      {(PROFILE.slogan || PROFILE.icp) && (
+        <footer class="record-footer">
+          {PROFILE.slogan && (
+            <p class="record-quote" lang="zh-CN">
+              {PROFILE.sloganSource ? <a href={PROFILE.sloganSource} target="_blank" rel="noopener noreferrer"><span class="quote-text">{PROFILE.slogan}</span></a> : PROFILE.slogan}
+            </p>
+          )}
+          {PROFILE.icp && <a class="filing" href="http://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{PROFILE.icp}</a>}
         </footer>
       )}
     </div>

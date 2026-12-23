@@ -247,7 +247,7 @@ async function changeView(opening, cover = previewOrigin, restoring = false) {
       const sleeve = crate.querySelector(`[data-depth="${depth}"]`);
       if (sleeve) animate(sleeve, [{ opacity: 1 }, { opacity: 0, translate: '5% 6%' }], 240, opening ? depth * 55 : 330 + depth * 55);
     }
-    for (const element of [flipNav, stage.querySelector('.record-quote')]) {
+    for (const element of [flipNav, document.querySelector('.record-footer')]) {
       if (element) animate(element, [{ opacity: 1 }, { opacity: 0 }], 190, opening ? 0 : 520);
     }
     if (kind === 'blog') return animate(cover, [
