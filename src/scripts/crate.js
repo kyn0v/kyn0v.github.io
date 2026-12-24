@@ -347,10 +347,10 @@ function flip(step) {
   if (!reduced.matches) {
     const lifted = step > 0 ? outgoing : front;
     lifted.animate([
-      { transform: 'perspective(1100px) rotateX(0deg)', opacity: 1, zIndex: 5 },
-      { transform: 'perspective(1100px) rotateX(-42deg)', opacity: 1, zIndex: 5, offset: .55 },
-      { transform: 'perspective(1100px) rotateX(-86deg)', opacity: 0, zIndex: 5 },
-    ], { duration: 600, easing: 'ease-in-out', direction: step > 0 ? 'normal' : 'reverse' });
+      { transform: 'translateX(0)', opacity: 1, zIndex: 5 },
+      { transform: 'translateX(28%)', opacity: .95, zIndex: 5, offset: .45 },
+      { transform: 'translateX(75%)', opacity: 0, zIndex: 5 },
+    ], { duration: 480, easing: 'ease-in-out', direction: step > 0 ? 'normal' : 'reverse' });
   }
 }
 previous.onclick = () => flip(-1);

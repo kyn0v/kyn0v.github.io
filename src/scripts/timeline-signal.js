@@ -36,9 +36,21 @@ function stop() {
 
 function settle() {
   cancelAnimationFrame(frame);
-  canvas.remove();
   selected.classList.add('signal-ready');
-  hostOf(selected).classList.add('signal-line');
+  if (!ctx || !canvas.isConnected || !canvas.clientWidth) {
+    canvas.remove();
+    hostOf(selected).classList.add('signal-line');
+    return;
+  }
+  // Keep the final stroke on the same pixel grid as the moving wave.
+  const { width, height } = canvas.getBoundingClientRect();
+  ctx.clearRect(0, 0, width, height);
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, height / 2);
+  ctx.lineTo(width, height / 2);
+  ctx.stroke();
 }
 
 // A plucked string with decaying harmonics, driven into asymmetric clipping.
@@ -62,14 +74,15 @@ function pulse(link) {
   const ratio = window.devicePixelRatio || 1;
   canvas.width = Math.ceil(width * ratio);
   canvas.height = Math.ceil(height * ratio);
-  ctx.scale(ratio, ratio);
+  ctx.scale(canvas.width / width, canvas.height / height);
   ctx.strokeStyle = getComputedStyle(link).getPropertyValue('--signal').trim() || getComputedStyle(link).color;
   ctx.lineJoin = 'round';
   const cycles = Math.max(2, width / 24);
-  const start = performance.now();
+  let start;
 
   function draw(now) {
-    const t = Math.max(0, now - start) / 950;
+    start ??= now;
+    const t = (now - start) / 950;
     ctx.clearRect(0, 0, width, height);
     ctx.globalAlpha = Math.min(1, t * 14);
     ctx.beginPath();
