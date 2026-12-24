@@ -14,6 +14,24 @@ let yRatio = (() => {
     : null;
 })();
 
+// Follow the mobile record layout until the listener chooses a drag position.
+const records = document.querySelector('.crate');
+const controls = document.querySelector('.flip');
+function alignRecordTab() {
+  if (wide.matches || yRatio !== null || !controls.offsetHeight) {
+    toggle.style.removeProperty('--record-gap-center');
+    return;
+  }
+  const bottom = records.getBoundingClientRect().bottom;
+  const top = controls.getBoundingClientRect().top;
+  const center = (bottom + top) / 2 + window.scrollY;
+  const limit = window.innerHeight - edgeMargin - toggle.offsetHeight / 2;
+  toggle.style.setProperty('--record-gap-center', `${Math.min(center, limit)}px`);
+}
+const layout = new ResizeObserver(alignRecordTab);
+layout.observe(records.closest('main'));
+layout.observe(controls);
+
 function applyPosition(ratio) {
   if (ratio === null) return;
   const toggleHeight = toggle.offsetHeight;
@@ -68,6 +86,7 @@ restoreDock();
 wide.addEventListener('change', restoreDock);
 window.addEventListener('resize', () => {
   if (yRatio !== null) applyPosition(yRatio);
+  else alignRecordTab();
 });
 
 let hoverTimer;

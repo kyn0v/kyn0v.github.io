@@ -70,10 +70,10 @@ const stage = crate.closest('main');
 const flipNav = stage.querySelector('.flip');
 const fold = [
   { transform: 'perspective(1000px) translate(0,0) rotateX(0deg)', opacity: 1 },
-  { offset: .3, transform: 'perspective(1000px) translate(9%,-5%) scale(1.045) rotateX(0deg)', boxShadow: '0 26px 42px #0004', opacity: 1 },
-  { offset: .46, transform: 'perspective(1000px) translate(15%,-5%) scale(1.045) rotateX(0deg)', opacity: 1, easing: 'ease-in' },
-  { offset: .84, transform: 'perspective(1000px) translate(15%,0) rotateX(68deg)', opacity: 1 },
-  { transform: 'perspective(1000px) translate(15%,0) rotateX(87deg)', boxShadow: '0 5px 10px #0005', opacity: 0 },
+  { offset: .3, transform: 'perspective(1000px) translateY(-5%) scale(1.045) rotateX(0deg)', boxShadow: '0 26px 42px #0004', opacity: 1 },
+  { offset: .46, transform: 'perspective(1000px) translateY(-5%) scale(1.045) rotateX(0deg)', opacity: 1, easing: 'ease-in' },
+  { offset: .84, transform: 'perspective(1000px) translateY(0) rotateX(68deg)', opacity: 1 },
+  { transform: 'perspective(1000px) translateY(0) rotateX(87deg)', boxShadow: '0 5px 10px #0005', opacity: 0 },
 ];
 
 const archive = stage.querySelector('.archive');
@@ -245,7 +245,7 @@ async function changeView(opening, cover = previewOrigin, restoring = false) {
     if (fromTimeline) return animate(archive, [{ opacity: 1 }, { opacity: 0 }], 160);
     for (const depth of [1, 2, 3]) {
       const sleeve = crate.querySelector(`[data-depth="${depth}"]`);
-      if (sleeve) animate(sleeve, [{ opacity: 1 }, { opacity: 0, translate: '5% 6%' }], 240, opening ? depth * 55 : 330 + depth * 55);
+      if (sleeve) animate(sleeve, [{ opacity: 1 }, { opacity: 0, translate: '0 6%' }], 240, opening ? depth * 55 : 330 + depth * 55);
     }
     for (const element of [flipNav, document.querySelector('.record-footer')]) {
       if (element) animate(element, [{ opacity: 1 }, { opacity: 0 }], 190, opening ? 0 : 520);
@@ -347,9 +347,10 @@ function flip(step) {
   if (!reduced.matches) {
     const lifted = step > 0 ? outgoing : front;
     lifted.animate([
-      { transform: 'none', opacity: 1, zIndex: 5 },
-      { transform: 'translateX(-55%) scale(.96)', opacity: 0, zIndex: 5 },
-    ], { duration: 320, easing: 'ease-out', direction: step > 0 ? 'normal' : 'reverse' });
+      { transform: 'perspective(1100px) rotateX(0deg)', opacity: 1, zIndex: 5 },
+      { transform: 'perspective(1100px) rotateX(-42deg)', opacity: 1, zIndex: 5, offset: .55 },
+      { transform: 'perspective(1100px) rotateX(-86deg)', opacity: 0, zIndex: 5 },
+    ], { duration: 600, easing: 'ease-in-out', direction: step > 0 ? 'normal' : 'reverse' });
   }
 }
 previous.onclick = () => flip(-1);
@@ -400,7 +401,7 @@ crate.addEventListener('pointerdown', event => {
 crate.addEventListener('pointercancel', () => { startX = undefined; });
 crate.addEventListener('pointerup', event => {
   if (!event.isPrimary || startX === undefined) return;
-  const delta = startX - event.clientX;
+  const delta = event.clientX - startX;
   startX = undefined;
   swiped = Math.abs(delta) > 36;
   if (swiped) flip(Math.sign(delta));

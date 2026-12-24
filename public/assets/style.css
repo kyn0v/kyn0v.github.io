@@ -87,29 +87,24 @@
 
   a { color: inherit; text-decoration: none; }
 
-  :is(.post-body a, .printout article a, .video-links a, .print-error a, .resume .project-link, .resume .ri-desc a, .resume .ri-desc-inline a, footer a) {
+  :is(.post-body a, .printout article a, .video-links a, .print-error a, .resume .project-link, .resume .ri-desc a, .resume .ri-desc-inline a, footer:not(.record-footer) a) {
     position: relative;
     touch-action: manipulation;
   }
-  :is(.post-body a, .printout article a, .video-links a, .print-error a, .resume .project-link, .resume .ri-desc a, .resume .ri-desc-inline a, footer a):is(.signal-active, .signal-ready) {
-    text-decoration: none;
+  @media screen {
+    body a:is(.signal-active, .signal-ready):any-link { text-decoration: none; }
   }
-  :is(.post-body a, .printout article a, .video-links a, .print-error a, .resume .project-link, .resume .ri-desc a, .resume .ri-desc-inline a, footer a) canvas.signal-wave {
+  /* The wave and resting line share a center, even when link padding differs. */
+  canvas.signal-wave, .signal-line::after {
     position: absolute;
     pointer-events: none;
     left: 0;
-    bottom: -4px;
+    bottom: var(--signal-baseline, -1px);
+    transform: translateY(50%);
     width: 100%;
-    height: 12px;
   }
-  :is(.post-body a, .printout article a, .video-links a, .print-error a, .resume .project-link, .resume .ri-desc a, .resume .ri-desc-inline a, footer a).signal-ready::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 -2px;
-    height: 1px;
-    background: var(--signal);
-    pointer-events: none;
-  }
+  canvas.signal-wave { height: 12px; }
+  .signal-line::after { content: ''; height: 1px; background: var(--signal); }
 
   /* ===========================================================
      Animated star background (recreated from kyn0v.github.io)

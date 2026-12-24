@@ -16,7 +16,7 @@ const SIGNAL_SELECTOR = [
   '.resume .project-link',
   '.resume .ri-desc a',
   '.resume .ri-desc-inline a',
-  'footer a',
+  'footer:not(.record-footer) a',
 ].join(', ');
 
 const signalLink = target => (target instanceof Element ? target.closest(SIGNAL_SELECTOR) : null);
@@ -25,8 +25,11 @@ const hostOf = link => link.querySelector('.archive-name') ?? link;
 
 function stop() {
   cancelAnimationFrame(frame);
-  if (selected) containerOf(selected).classList.remove('signal-active');
-  selected?.classList.remove('signal-ready');
+  if (selected) {
+    containerOf(selected).classList.remove('signal-active');
+    hostOf(selected).classList.remove('signal-line');
+    selected.classList.remove('signal-ready');
+  }
   selected = null;
   canvas.remove();
 }
@@ -35,6 +38,7 @@ function settle() {
   cancelAnimationFrame(frame);
   canvas.remove();
   selected.classList.add('signal-ready');
+  hostOf(selected).classList.add('signal-line');
 }
 
 // A plucked string with decaying harmonics, driven into asymmetric clipping.
@@ -60,7 +64,6 @@ function pulse(link) {
   canvas.height = Math.ceil(height * ratio);
   ctx.scale(ratio, ratio);
   ctx.strokeStyle = getComputedStyle(link).getPropertyValue('--signal').trim() || getComputedStyle(link).color;
-  ctx.lineWidth = 1.25;
   ctx.lineJoin = 'round';
   const cycles = Math.max(2, width / 24);
   const start = performance.now();
@@ -71,6 +74,7 @@ function pulse(link) {
     ctx.globalAlpha = Math.min(1, t * 14);
     ctx.beginPath();
     if (t >= 1) return settle();
+    ctx.lineWidth = 1 + .25 * (1 - t);
     for (let i = 0; i <= canvas.width; i++) {
       const position = i / canvas.width;
       const age = t - position * .64;

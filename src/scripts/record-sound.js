@@ -3,7 +3,11 @@ import eject from '../assets/sounds/eject.mp3'; // https://freesound.org/people/
 import press from '../assets/sounds/play.mp3'; // https://freesound.org/people/OneKellyOrdered/sounds/624637/
 import release from '../assets/sounds/release.mp3'; // Same Casio recording as play.mp3, key up.
 
-const clips = { slide: eject, select: press, release };
+// Desk lamp switch by jasminesound: https://freesound.org/people/jasminesound/sounds/474394/
+import lampOn from '../assets/sounds/lamp-on.mp3';
+import lampOff from '../assets/sounds/lamp-off.mp3';
+
+const clips = { slide: eject, select: press, release, lampOn, lampOff };
 
 export function setupRecordSound(button) {
   const key = 'cassette-sound';
@@ -15,7 +19,7 @@ export function setupRecordSound(button) {
 
   function update() {
     button.setAttribute('aria-pressed', String(enabled));
-    button.title = enabled ? '关闭唱片音效' : '开启唱片音效';
+    button.title = enabled ? '关闭唱片和昼夜切换音效' : '开启唱片和昼夜切换音效';
   }
 
   async function sample(kind) {
@@ -47,6 +51,9 @@ export function setupRecordSound(button) {
     } catch { samples.delete(kind); }
   }
 
+  document.addEventListener('themechoice', ({ detail }) => {
+    play(detail.theme === 'light' ? 'lampOn' : 'lampOff');
+  });
   button.hidden = !window.AudioContext;
   update();
   button.onclick = () => {
