@@ -563,11 +563,11 @@ main:not(.is-switching) .sleeve[data-depth='0']:focus-visible .glass-preview { o
 .sleeve-print { width: 78%; align-self: center; }
 .sleeve-print svg { display: block; width: 100%; }
 .sleeve[data-depth='0'] { z-index: 4; box-shadow: 1px 2px 2px #0004, 4px 8px 13px #0003, 0 20px 34px #0002; }
-/* Upright sleeves: each row recedes a little further into the bin. */
+/* Offset the rear sleeves and their hit areas without tilting the artwork. */
 .sleeve, .sleeve-edge { transform-origin: center bottom; }
-.sleeve[data-depth='1'], [data-peek='1'] { z-index: 3; transform: translateY(-12%) scale(.96); }
-.sleeve[data-depth='2'], [data-peek='2'] { z-index: 2; transform: translateY(-22%) scale(.92); }
-.sleeve[data-depth='3'], [data-peek='3'] { z-index: 1; transform: translateY(-31%) scale(.88); }
+.sleeve[data-depth='1'], [data-peek='1'] { z-index: 3; transform: translate(4%, -12%) scale(.96); }
+.sleeve[data-depth='2'], [data-peek='2'] { z-index: 2; transform: translate(8%, -22%) scale(.92); }
+.sleeve[data-depth='3'], [data-peek='3'] { z-index: 1; transform: translate(12%, -31%) scale(.88); }
 .sleeve[data-depth='1'] { box-shadow: 1px 2px 3px #0004, 3px 6px 12px #0003; }
 .sleeve[data-depth='2'] { box-shadow: 1px 2px 3px #0003, 2px 5px 9px #0002; }
 .date-stamp {
@@ -591,7 +591,7 @@ main:not(.is-switching) .sleeve[data-depth='0']:focus-visible .glass-preview { o
     to { scale: 1; }
   }
 }
-.peek-title { display: none; position: absolute; top: 3%; left: 6%; right: 6%; font: 600 4cqw/1.4 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.peek-title { display: none; position: absolute; top: 3%; left: 6%; right: 6%; font: 600 5.2cqw/1.4 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* The hover targets stay put while the sleeves move. */
 .paper .sleeve-edge { position: absolute; inset: 0; cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
@@ -605,7 +605,7 @@ main:not(.is-switching) .sleeve[data-depth='0']:focus-visible .glass-preview { o
   }
 }
 .sleeve[inert] { pointer-events: none; }
-.sleeve[inert]:not([data-depth='1'],[data-depth='2'],[data-depth='3']) { opacity: 0; transform: translateY(-35%) scale(.84); }
+.sleeve[inert]:not([data-depth='1'],[data-depth='2'],[data-depth='3']) { opacity: 0; transform: translate(16%, -35%) scale(.84); }
 .flip {
   position: relative; isolation: isolate; width: var(--panel-size); container-type: inline-size;
   display: flex; align-items: center; justify-content: center; gap: 3%;
