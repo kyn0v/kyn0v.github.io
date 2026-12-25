@@ -45,6 +45,10 @@
   }
   .modern { font-size: 13px; color: #3a3a3c; margin-top: 6px; font-weight: 500; }
   .note { font-size: 12.5px; color: #525257; margin-top: 4px; line-height: 1.55; }
+  .card-photo { margin-top: 8px; }
+  .card-photo img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 8px; display: block; }
+  .card-photo figcaption { font-size: 11.5px; color: #6e6e73; margin-top: 4px; }
+  .popup-photo { width: 100%; max-height: 130px; object-fit: cover; border-radius: 6px; margin-top: 6px; display: block; }
   .precision { font-size: 12px; color: #9a5b00; background: #fff7e6; border-radius: 6px; padding: 4px 8px; margin-top: 6px; line-height: 1.45; }
   .sources {
     margin-top: 8px; padding-top: 8px; border-top: 1px dashed #ececef;
@@ -109,7 +113,8 @@ const places = [
     book: "Day 0 出发 · 苏州",
     modern: "江苏省苏州市姑苏区苏州站",
     lat: 31.329683, lng: 120.610870,
-    note: "第 0 天出发起点：从苏州出发前往上海南站换乘夜车。",
+    note: "第 0 天出发起点：从苏州站出发前往上海南站换乘夜车。",
+    photo: { url: "/assets/xiangxing-sanji/day0-suzhou-station.jpg", caption: "Day 0 晚从苏州站出发" },
     sources: []
   },
   {
@@ -542,6 +547,7 @@ function render(filter) {
         <h3>${p.id}. ${p.book}</h3>
         <p><strong>现地名：</strong>${p.modern}</p>
         <p>${p.note}</p>
+        ${p.photo ? `<img class="popup-photo" src="${p.photo.url}" alt="${p.photo.caption}" loading="lazy" />` : ''}
         ${renderSourcesHtml(p.sources, true)}
         <div class="popup-links">
           <a href="${appleOpenUrl(p)}" target="_blank" rel="noopener noreferrer">苹果地图查看</a>
@@ -562,6 +568,7 @@ function render(filter) {
       </div>
       <div class="modern">现地名：${p.modern}</div>
       <div class="note">${p.note}</div>
+      ${p.photo ? `<figure class="card-photo"><img src="${p.photo.url}" alt="${p.photo.caption}" loading="lazy" /><figcaption>${p.photo.caption}</figcaption></figure>` : ''}
       ${p.precision ? `<div class="precision">${p.precision}</div>` : ''}
       ${renderSourcesHtml(p.sources, false)}
       <div class="actions">
