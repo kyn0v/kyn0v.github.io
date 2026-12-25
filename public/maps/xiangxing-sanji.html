@@ -90,8 +90,8 @@
   <h1>《湘行散记》沅水路线地图</h1>
   <p>实线为《湘行散记》主线，虚线为第 0 天出发段（苏州 → 上海南 → 长沙）；点击标点或卡片可在苹果地图打开并查看来源。</p>
   <div class="filters">
-    <button class="filter-btn active" onclick="setFilter('all', this)">全部 (26)</button>
-    <button class="filter-btn" onclick="setFilter('transit', this)">第0天出发 (3)</button>
+    <button class="filter-btn active" onclick="setFilter('all', this)">全部 (32)</button>
+    <button class="filter-btn" onclick="setFilter('transit', this)">第0天出发 (9)</button>
     <button class="filter-btn" onclick="setFilter('main', this)">主线行程 (15)</button>
     <button class="filter-btn" onclick="setFilter('rec', this)">一周核心推荐 (7)</button>
     <button class="filter-btn" onclick="setFilter('extra', this)">周边拓展 (8)</button>
@@ -114,22 +114,86 @@ const places = [
   },
   {
     id: "D0-2", type: "transit", rec: false,
-    book: "Day 0 换乘 · 上海南站（D81）",
+    book: "Day 0 始发 · 上海南站（D81）",
     modern: "上海市徐汇区上海南站",
     lat: 31.154579, lng: 121.430041,
-    note: "第 0 天晚在上海南站搭乘 D81 次列车（20:44 始发）前往长沙。",
+    note: "D81 始发站：当日 20:44 发车，前往长沙（全程 10 小时 8 分钟）。",
     sources: [
-      { label: "D81 次列车时刻表（ip138）", url: "https://qq.ip138.com/train/d81.htm" }
+      { label: "D81 时刻表（crecc）", url: "https://www.crecc.com/huoche/d81.html" },
+      { label: "D80/D81 时刻表（列车吧）", url: "https://www.liecheba.com/d80.html" }
     ]
   },
   {
     id: "D0-3", type: "transit", rec: false,
-    book: "Day 0 抵达 · 长沙站",
+    book: "Day 0 经停 · 上海松江站（D81）",
+    modern: "上海市松江区上海松江站",
+    lat: 30.985097, lng: 121.228778,
+    note: "D81 经停站：当日 21:03 到 / 21:08 发（停 5 分钟）。",
+    sources: [
+      { label: "D81 时刻表（crecc）", url: "https://www.crecc.com/huoche/d81.html" }
+    ]
+  },
+  {
+    id: "D0-4", type: "transit", rec: false,
+    book: "Day 0 经停 · 嘉兴站（D81）",
+    modern: "浙江省嘉兴市南湖区嘉兴站",
+    lat: 30.764273, lng: 120.763436,
+    note: "D81 经停站：当日 21:37 到 / 21:41 发（停 4 分钟）。",
+    sources: [
+      { label: "D81 时刻表（crecc）", url: "https://www.crecc.com/huoche/d81.html" }
+    ]
+  },
+  {
+    id: "D0-5", type: "transit", rec: false,
+    book: "Day 0 经停 · 杭州南站（D81）",
+    modern: "浙江省杭州市萧山区杭州南站",
+    lat: 30.172640, lng: 120.295589,
+    note: "D81 经停站：当日 22:40 到 / 22:46 发（停 6 分钟）。",
+    sources: [
+      { label: "D81 时刻表（crecc）", url: "https://www.crecc.com/huoche/d81.html" }
+    ]
+  },
+  {
+    id: "D0-6", type: "transit", rec: false,
+    book: "Day 0 经停 · 义乌站（D81）",
+    modern: "浙江省金华市义乌市义乌站",
+    lat: 29.377790, lng: 120.044164,
+    note: "D81 经停站：当日 23:30 到 / 23:33 发（停 3 分钟）。",
+    precision: "注：部分时刻表未列义乌站，实际是否停靠以 12306 当日车次为准。",
+    sources: [
+      { label: "D81 时刻表（crecc）", url: "https://www.crecc.com/huoche/d81.html" },
+      { label: "D80/D81 时刻表（列车吧）", url: "https://www.liecheba.com/d80.html" }
+    ]
+  },
+  {
+    id: "D0-7", type: "transit", rec: false,
+    book: "Day 0 经停 · 金华站（D81）",
+    modern: "浙江省金华市婺城区金华站",
+    lat: 29.110764, lng: 119.635860,
+    note: "D81 经停站：次日 00:07 到 / 00:13 发（停 6 分钟）。",
+    sources: [
+      { label: "D81 时刻表（crecc）", url: "https://www.crecc.com/huoche/d81.html" }
+    ]
+  },
+  {
+    id: "D0-8", type: "transit", rec: false,
+    book: "Day 0 经停 · 株洲站（D80）",
+    modern: "湖南省株洲市芦淞区株洲站",
+    lat: 27.835439, lng: 113.158530,
+    note: "经停站（株洲至长沙区间车次变更为 D80）：次日 06:10 到 / 06:16 发（停 6 分钟）。",
+    sources: [
+      { label: "D81 时刻表（crecc）", url: "https://www.crecc.com/huoche/d81.html" }
+    ]
+  },
+  {
+    id: "D0-9", type: "transit", rec: false,
+    book: "Day 0 抵达 · 长沙站（D80）",
     modern: "湖南省长沙市芙蓉区长沙站",
     lat: 28.193580, lng: 113.014603,
-    note: "次日早晨抵达长沙站（D81 终到，约 06:52 到达），由此衔接湘西之行。",
+    note: "D81/D80 终到站：次日 06:52 到达长沙站，由此衔接湘西之行。",
     sources: [
-      { label: "D81 次列车时刻表（ip138）", url: "https://qq.ip138.com/train/d81.htm" }
+      { label: "D81 时刻表（crecc）", url: "https://www.crecc.com/huoche/d81.html" },
+      { label: "D81 时刻表（ip138）", url: "https://qq.ip138.com/train/d81.htm" }
     ]
   },
   {
