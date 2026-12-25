@@ -68,9 +68,13 @@ html:not([data-theme='light']) .paper { --ink: #f7f6ef; --muted: #c3c7d1; }
   display: flex; flex-direction: column;
 }
 .record-footer { display: grid; justify-items: center; gap: 6px; margin-top: auto; padding-bottom: 16px; color: var(--muted); }
-.record-footer .filings { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 12px; }
-.record-footer .filing { display: inline-flex; align-items: center; gap: 4px; padding: 6px; font-size: 12px; color: inherit; }
-.record-footer .filing img { display: block; width: auto; height: 14px; flex: none; }
+.record-footer .filings {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 10px;
+  font: 400 11px/1.6 system-ui, sans-serif;
+  color: color-mix(in srgb, var(--muted) 88%, transparent);
+}
+.record-footer .filing { display: inline-flex; align-items: center; gap: 4px; padding: 3px 0; color: inherit; white-space: nowrap; }
+.record-footer .filing img { display: block; width: auto; height: 12px; flex: none; }
 .record-footer .filing:hover { text-decoration: underline; text-underline-offset: 3px; }
 body:not([data-view='records']) .record-footer, main:has(.cinema:not([hidden])) + .record-footer { display: none; }
 .masthead { display: flex; align-items: center; white-space: nowrap; gap: 8px; min-height: var(--header-height); font-size: 14px; }
