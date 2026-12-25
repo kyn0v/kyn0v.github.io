@@ -137,6 +137,12 @@ pinned: false
 
 ![Day 0 从苏州站出发](/assets/xiangxing-sanji/day0-suzhou-station.jpg)
 
+![Day 0 抵达上海南站](/assets/xiangxing-sanji/day0-shanghai-south.jpg)
+
+![上海南站 3 号站台登上 D81 次列车](/assets/xiangxing-sanji/day0-d81-boarding.jpg)
+
+![D81 卧铺床头灯下的《湘行散记》](/assets/xiangxing-sanji/day0-d81-berth-book.jpg)
+
 | 站次 | 车站 | 车次 | 到达时间 | 发车时间 | 停留 | 地图 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 上海南 | D81 | 始发 | 20:44（当日） | — | [苹果地图](https://maps.apple.com/?q=%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%BE%90%E6%B1%87%E5%8C%BA%E4%B8%8A%E6%B5%B7%E5%8D%97%E7%AB%99&ll=31.154579,121.430041) |
