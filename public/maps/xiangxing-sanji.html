@@ -37,6 +37,7 @@
     font-size: 12px; font-weight: 600; color: #fff; background: #0071e3;
   }
   .badge.extra { background: #ff9500; }
+  .badge.transit { background: #5c6f82; }
   .title { font-size: 15px; font-weight: 600; }
   .tag-rec {
     margin-left: auto; font-size: 11px; color: #0071e3; background: #e8f3ff;
@@ -65,6 +66,7 @@
     line-height: 22px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
   }
   .num-icon.extra { background: #ff9500; }
+  .num-icon.transit { background: #5c6f82; font-size: 9.5px; border-radius: 12px; line-height: 20px; }
   .num-icon.rec { background: #d93025; }
   .popup-box { min-width: 210px; max-width: 270px; }
   .popup-box h3 { font-size: 14px; margin-bottom: 4px; }
@@ -86,9 +88,10 @@
     <a class="back-link" href="/">首页</a>
   </div>
   <h1>《湘行散记》沅水路线地图</h1>
-  <p>点击任意标点或下方卡片，可一键在苹果地图打开（建议点「添加到指南」收藏），并查看地名考辨来源。</p>
+  <p>实线为《湘行散记》主线，虚线为第 0 天出发段（苏州 → 上海南 → 长沙）；点击标点或卡片可在苹果地图打开并查看来源。</p>
   <div class="filters">
-    <button class="filter-btn active" onclick="setFilter('all', this)">全部 (23)</button>
+    <button class="filter-btn active" onclick="setFilter('all', this)">全部 (26)</button>
+    <button class="filter-btn" onclick="setFilter('transit', this)">第0天出发 (3)</button>
     <button class="filter-btn" onclick="setFilter('main', this)">主线行程 (15)</button>
     <button class="filter-btn" onclick="setFilter('rec', this)">一周核心推荐 (7)</button>
     <button class="filter-btn" onclick="setFilter('extra', this)">周边拓展 (8)</button>
@@ -101,6 +104,34 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const places = [
+  {
+    id: "D0-1", type: "transit", rec: false,
+    book: "Day 0 出发 · 苏州",
+    modern: "江苏省苏州市姑苏区苏州站",
+    lat: 31.329683, lng: 120.610870,
+    note: "第 0 天出发起点：从苏州出发前往上海南站换乘夜车。",
+    sources: []
+  },
+  {
+    id: "D0-2", type: "transit", rec: false,
+    book: "Day 0 换乘 · 上海南站（D81）",
+    modern: "上海市徐汇区上海南站",
+    lat: 31.154579, lng: 121.430041,
+    note: "第 0 天晚在上海南站搭乘 D81 次列车（20:44 始发）前往长沙。",
+    sources: [
+      { label: "D81 次列车时刻表（ip138）", url: "https://qq.ip138.com/train/d81.htm" }
+    ]
+  },
+  {
+    id: "D0-3", type: "transit", rec: false,
+    book: "Day 0 抵达 · 长沙站",
+    modern: "湖南省长沙市芙蓉区长沙站",
+    lat: 28.193580, lng: 113.014603,
+    note: "次日早晨抵达长沙站（D81 终到，约 06:52 到达），由此衔接湘西之行。",
+    sources: [
+      { label: "D81 次列车时刻表（ip138）", url: "https://qq.ip138.com/train/d81.htm" }
+    ]
+  },
   {
     id: "1", type: "main", rec: true,
     book: "武陵 / 常德（常德河街）",
@@ -414,26 +445,31 @@ function render(filter) {
 
   const filtered = places.filter(p => {
     if (filter === 'all') return true;
+    if (filter === 'transit') return p.type === 'transit';
     if (filter === 'main') return p.type === 'main';
     if (filter === 'rec') return p.rec;
     if (filter === 'extra') return p.type === 'extra';
     return true;
   });
 
+  const transitCoords = [];
   const mainCoords = [];
   const bounds = [];
 
   filtered.forEach(p => {
     const [glat, glng] = wgs84ToGcj02(p.lat, p.lng);
     bounds.push([glat, glng]);
+    if (p.type === 'transit') transitCoords.push([glat, glng]);
     if (p.type === 'main') mainCoords.push([glat, glng]);
 
-    const cls = p.type === 'extra' ? 'num-icon extra' : (p.rec ? 'num-icon rec' : 'num-icon');
+    const cls = p.type === 'transit' ? 'num-icon transit' : (p.type === 'extra' ? 'num-icon extra' : (p.rec ? 'num-icon rec' : 'num-icon'));
+    const iconSize = p.type === 'transit' ? [34, 24] : [26, 26];
+    const iconAnchor = p.type === 'transit' ? [17, 12] : [13, 13];
     const icon = L.divIcon({
       className: cls,
       html: p.id,
-      iconSize: [26, 26],
-      iconAnchor: [13, 13]
+      iconSize,
+      iconAnchor
     });
 
     const m = L.marker([glat, glng], { icon }).addTo(markerLayer);
@@ -453,9 +489,10 @@ function render(filter) {
 
     const card = document.createElement('div');
     card.className = 'card';
+    const badgeCls = p.type === 'transit' ? 'transit' : (p.type === 'extra' ? 'extra' : '');
     card.innerHTML = `
       <div class="card-head">
-        <span class="badge ${p.type === 'extra' ? 'extra' : ''}">${p.id}</span>
+        <span class="badge ${badgeCls}">${p.id}</span>
         <span class="title">${p.book}</span>
         ${p.rec ? '<span class="tag-rec">核心推荐</span>' : ''}
       </div>
@@ -472,8 +509,11 @@ function render(filter) {
     listEl.appendChild(card);
   });
 
+  if (transitCoords.length > 1) {
+    L.polyline(transitCoords, { color: '#5c6f82', weight: 2.5, opacity: 0.85, dashArray: '6, 8' }).addTo(lineLayer);
+  }
   if (mainCoords.length > 1) {
-    L.polyline(mainCoords, { color: '#0071e3', weight: 3, opacity: 0.75, dashArray: '6, 6' }).addTo(lineLayer);
+    L.polyline(mainCoords, { color: '#0071e3', weight: 3, opacity: 0.85 }).addTo(lineLayer);
   }
   if (bounds.length > 0) {
     map.fitBounds(bounds, { padding: [30, 30] });
