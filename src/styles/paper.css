@@ -392,8 +392,10 @@ main:has(.cinema:not([hidden])) :is(.crate, .flip) { display: none; }
 .video-links button:hover { text-decoration: underline; text-underline-offset: 4px; }
 .video-links a { --signal-baseline: 4px; }
 @media (max-width: 719px) {
+  /* Clip sliding sleeves before they expand the page's horizontal scroll area. */
+  html.paper-page { overscroll-behavior-x: none; }
+  .paper-wrap { --cover-scale: 1.10; overflow-x: clip; }
   .paper .pod-toggle { top: var(--record-gap-center, 50%); }
-  .paper-wrap { --cover-scale: 1.10; }
   .paper .flip { margin-top: 28px; }
   body.paper[data-view='records'] main:has(.cinema[hidden]) { padding-bottom: clamp(32px, 10svh - 10px, 96px); }
   /* Center the visible sleeve including its 1.2cqw right-hand board edge. */

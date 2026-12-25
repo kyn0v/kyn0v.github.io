@@ -376,42 +376,67 @@ document.addEventListener('keydown', event => {
   if (event.key === 'ArrowRight') flip(1);
 });
 
+const wheelThreshold = 32;
 let lastWheel = -Infinity;
+let lastDelta = 0;
 let distance = 0;
-crate.addEventListener('wheel', event => {
-  const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-  if (event.ctrlKey || !delta) return;
-  event.preventDefault();
-  const gap = event.timeStamp - lastWheel;
-  lastWheel = event.timeStamp;
-  if (gap > 180) distance = 0;
-  if (Math.abs(distance) >= 32) return;
-  distance += delta * (event.deltaMode ? 32 : 1);
-  if (Math.abs(distance) >= 32) flip(Math.sign(distance));
-}, { passive: false });
-
-let startX;
-let swiped = false;
-crate.addEventListener('pointerdown', event => {
-  if (!event.isPrimary || !event.target.closest('.sleeve')) return;
-  swiped = false;
-  startX = event.clientX;
-  sleeves[current].setPointerCapture(event.pointerId);
-});
-crate.addEventListener('pointercancel', () => { startX = undefined; });
-crate.addEventListener('pointerup', event => {
-  if (!event.isPrimary || startX === undefined) return;
-  const delta = event.clientX - startX;
-  startX = undefined;
-  swiped = Math.abs(delta) > 36;
-  if (swiped) flip(Math.sign(delta));
-});
-stage.addEventListener('click', event => {
-  if (event.defaultPrevented) return;
-  if (swiped && event.detail && crate.contains(event.target)) {
-    event.preventDefault();
+document.addEventListener('wheel', event => {
+  if (event.ctrlKey || event.defaultPrevented || stage.inert || !cinema.hidden || document.body.dataset.view !== 'records') return;
+  // The browser can keep targeting the previous sleeve after it becomes inert.
+  // Hit-test the current stack without waiting for a pointermove.
+  if (!crate.contains(document.elementFromPoint(event.clientX, event.clientY))) {
+    distance = 0;
     return;
   }
+  const raw = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+  if (!raw) return;
+  event.preventDefault();
+  const delta = raw * (event.deltaMode ? wheelThreshold : 1);
+  const gap = event.timeStamp - lastWheel;
+  // A reversal or fresh push after the inertial tail starts a new gesture.
+  const freshPush = Math.abs(distance) >= wheelThreshold && Math.abs(lastDelta) < 6 && Math.abs(delta) >= 8;
+  if (gap > 120 || delta * lastDelta < 0 || freshPush || event.deltaMode) distance = 0;
+  lastWheel = event.timeStamp;
+  lastDelta = delta;
+  if (Math.abs(distance) >= wheelThreshold) return;
+  distance += delta;
+  if (Math.abs(distance) >= wheelThreshold) flip(Math.sign(distance));
+}, { passive: false });
+
+let gesture;
+let swiped = false;
+crate.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  swiped = false;
+  gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
+});
+crate.addEventListener('pointermove', event => {
+  if (gesture?.id !== event.pointerId || swiped) return;
+  const dx = Math.abs(event.clientX - gesture.x);
+  if (dx < 10 || dx <= Math.abs(event.clientY - gesture.y)) return;
+  // Capture on the stationary bin, not a moving sleeve that becomes inert.
+  swiped = true;
+  crate.setPointerCapture(event.pointerId);
+});
+crate.addEventListener('pointercancel', event => {
+  if (gesture?.id === event.pointerId) gesture = undefined;
+});
+crate.addEventListener('pointerup', event => {
+  if (gesture?.id !== event.pointerId) return;
+  const dx = event.clientX - gesture.x;
+  const dy = event.clientY - gesture.y;
+  gesture = undefined;
+  if (Math.abs(dx) <= 36 || Math.abs(dx) <= Math.abs(dy)) return;
+  swiped = true;
+  flip(Math.sign(dx));
+});
+crate.addEventListener('click', event => {
+  if (!swiped || !event.detail) return;
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
+stage.addEventListener('click', event => {
+  if (event.defaultPrevented) return;
   const cover = event.target.closest('.sleeve, .archive-title');
   if (!cover || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   if (cover.classList.contains('sleeve')) playRecordSound('select');
