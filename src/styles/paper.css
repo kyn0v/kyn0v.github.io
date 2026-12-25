@@ -90,7 +90,6 @@ body:not([data-view='records']) .record-footer, main:has(.cinema:not([hidden])) 
 .pat-avatar svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .pat-avatar path { opacity: 0; transform-origin: center; transform-box: view-box; }
 .record-quote {
-  --signal: var(--muted);
   --signal-baseline: 3px;
   width: max-content; max-width: 100%; margin: 0; text-align: center; white-space: nowrap; font-size: clamp(15px, 4.1vw, 18px); font-weight: 600; color: var(--muted); letter-spacing: .04em;
 }
@@ -323,12 +322,10 @@ body:not([data-view='records']) main { padding-top: 18px; }
   body[data-view='resume'] :is(.paper-wrap, main, .resume-view) { display: block; width: 100%; max-width: none; padding: 0 !important; }
 }
 .archive-year {
-  --signal: #ff7660;
   --rail-gap: 30px;
   --rail: color-mix(in srgb, var(--ink) 22%, transparent);
   position: relative; margin-left: 10px; padding: 0 0 32px var(--rail-gap);
 }
-[data-theme='light'] .archive-year { --signal: #ba321b; }
 .archive-year h2 { font: 600 24px/32px var(--font-body); margin: 0 0 10px; }
 .archive-year h2::before { content: ''; position: absolute; top: 11px; left: -5px; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
 .archive-year li { position: relative; display: grid; grid-template-columns: minmax(0,1fr) 34px; align-items: baseline; gap: 14px; }
