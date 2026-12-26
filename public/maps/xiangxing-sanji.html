@@ -94,7 +94,7 @@
     <a class="back-link" href="/">首页</a>
   </div>
   <h1>《湘行散记》沅水路线地图</h1>
-  <p>实线为《湘行散记》主线，虚线为第 0 天出发段（苏州 → 上海南 → 长沙）；点击标点或卡片可在苹果地图打开并查看来源。</p>
+  <p>实线为《湘行散记》主线，虚线为第 0 天出发段（苏州 → 上海南 → 长沙）；点击标点或卡片可在苹果地图 / 高德地图打开并查看来源。</p>
   <div class="filters">
     <button class="filter-btn active" onclick="setFilter('all', this)">全部 (32)</button>
     <button class="filter-btn" onclick="setFilter('transit', this)">第0天出发 (9)</button>
@@ -510,6 +510,9 @@ function appleOpenUrl(p) {
 function appleNavUrl(p) {
   return `https://maps.apple.com/?daddr=${p.lat},${p.lng}&dirflg=d`;
 }
+function amapOpenUrl(p) {
+  return `https://uri.amap.com/marker?position=${p.lng},${p.lat}&name=${encodeURIComponent(p.modern)}&coordinate=wgs84&callnative=1`;
+}
 function renderCardPhotosHtml(photos) {
   if (!photos || !photos.length) return '';
   const cls = photos.length === 1 ? 'card-photos single' : 'card-photos';
@@ -575,8 +578,8 @@ function render(filter) {
         ${renderPopupPhotoHtml(p.photos)}
         ${renderSourcesHtml(p.sources, true)}
         <div class="popup-links">
-          <a href="${appleOpenUrl(p)}" target="_blank" rel="noopener noreferrer">苹果地图查看</a>
-          <a class="nav" href="${appleNavUrl(p)}" target="_blank" rel="noopener noreferrer">驾车导航</a>
+          <a href="${appleOpenUrl(p)}" target="_blank" rel="noopener noreferrer">苹果地图</a>
+          <a class="nav" href="${amapOpenUrl(p)}" target="_blank" rel="noopener noreferrer">高德地图</a>
         </div>
       </div>
     `);
@@ -597,8 +600,9 @@ function render(filter) {
       ${p.precision ? `<div class="precision">${p.precision}</div>` : ''}
       ${renderSourcesHtml(p.sources, false)}
       <div class="actions">
-        <a class="btn btn-primary" href="${appleOpenUrl(p)}" target="_blank" rel="noopener noreferrer">在苹果地图打开</a>
-        <a class="btn btn-secondary" href="${appleNavUrl(p)}" target="_blank" rel="noopener noreferrer">苹果地图导航</a>
+        <a class="btn btn-primary" href="${appleOpenUrl(p)}" target="_blank" rel="noopener noreferrer">苹果地图</a>
+        <a class="btn btn-primary" style="background:#1677ff" href="${amapOpenUrl(p)}" target="_blank" rel="noopener noreferrer">高德地图</a>
+        <a class="btn btn-secondary" href="${appleNavUrl(p)}" target="_blank" rel="noopener noreferrer">苹果导航</a>
         <a class="btn btn-secondary" href="#map" onclick="focusPoint('${p.id}'); return false;">在上方地图定位</a>
       </div>
     `;
